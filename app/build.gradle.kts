@@ -54,6 +54,7 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
     testImplementation(libs.junit)
+    testImplementation("io.ktor:ktor-client-mock:2.3.12")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
@@ -64,7 +65,6 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
-    implementation("io.github.jan-tennert.supabase:storage-kt:3.0.0")
 
     // --- SUPABASE & NETWORK START ---
 
@@ -79,8 +79,6 @@ dependencies {
 
     // Le moteur HTTP (Ktor) nécessaire pour que Supabase fonctionne
     implementation("io.ktor:ktor-client-android:2.3.12")
-    implementation("io.ktor:ktor-client-android:3.0.0")
-    implementation("io.ktor:ktor-client-core:3.0.0")
     // Pour transformer tes objets Kotlin en JSON
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
 
