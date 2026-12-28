@@ -5,7 +5,8 @@ Application **Android (Kotlin)** pour déclarer la perte d'une pièce d'identit�
 ## Fonctionnalités
 
 - Inscription, connexion, mot de passe oublié et réinitialisation.
-- Formulaire de déclaration par type de document.
+- Formulaire de déclaration par type de document, avec une photo facultative.
+- Photos privées : réduites et débarrassées de leurs métadonnées (dont le GPS) avant l'envoi, visibles seulement par leur auteur et l'admin.
 - Liste des déclarations avec leur statut, et page de détail.
 - Profil utilisateur.
 
@@ -22,6 +23,8 @@ Application **Android (Kotlin)** pour déclarer la perte d'une pièce d'identit�
 | `LoginActivity`, `SignUpActivity`, `ForgotPasswordActivity`, `ResetPasswordActivity` | Comptes |
 | `MainActivity`, `DeclarationAdapter` | Liste des déclarations |
 | `DeclarationFormActivity`, `DocumentType` | Nouvelle déclaration |
+| `PreparationPhoto`, `PhotosDeclarations`, `LienPhotoInterceptor` | Préparation, envoi et affichage des photos |
+| `DepotDeclarations` | Enregistrement et suppression d'une déclaration avec sa photo |
 | `DeclarationDetailsActivity` | Détail d'une déclaration |
 | `ProfileActivity`, `Profile` | Profil |
 | `SupabaseClient` | Connexion à Supabase |
