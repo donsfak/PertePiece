@@ -1,5 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { supabase } from './supabaseClient'
+import { demanderLiens, supprimerCompte, supprimerDeclaration } from './photos'
+import PhotoPreuve from './PhotoPreuve'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
@@ -383,6 +385,7 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true)
   
   const [declarations, setDeclarations] = useState([])
+  const [liensPhotos, setLiensPhotos] = useState({})
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState('dashboard')
@@ -585,6 +588,17 @@ function App() {
     })
   }
 
+  // Temporary links to private photos: the list stays usable without them
+  const chargerLiensPhotos = async (liste) => {
+    try {
+      return await demanderLiens(supabase, liste.map(d => d.image_url))
+    } catch (error) {
+      console.error('Erreur chargement photos:', error.message)
+      showToast('Les photos n\'ont pas pu être chargées', 'error')
+      return {}
+    }
+  }
+
   // Fetch declarations
   const fetchDeclarations = async () => {
     try {
@@ -598,6 +612,7 @@ function App() {
         .order('incident_date', { ascending: false })
 
       if (error) throw error
+      setLiensPhotos(await chargerLiensPhotos(data || []))
       setDeclarations(data || [])
     } catch (error) {
       console.error('Erreur de chargement:', error.message)
@@ -690,8 +705,7 @@ function App() {
   const handleDelete = async (id) => {
     if (!window.confirm('Êtes-vous sûr de vouloir supprimer cette déclaration ? Cette action est irréversible.')) return
     try {
-      const { error } = await supabase.from('declarations').delete().eq('id', id)
-      if (error) throw error
+      await supprimerDeclaration(supabase, id)
       setDeclarations(declarations.filter(d => d.id !== id))
       showToast('Déclaration supprimée avec succès', 'success')
     } catch (error) {
@@ -717,8 +731,7 @@ function App() {
     }
     if (!window.confirm('⚠️ ATTENTION : Voulez-vous supprimer DÉFINITIVEMENT cet utilisateur ?')) return
     try {
-      const { error } = await supabase.rpc('delete_user_account', { target_user_id: userId })
-      if (error) throw error
+      await supprimerCompte(supabase, userId)
       setDeclarations(declarations.filter(d => d.user_id !== userId))
       showToast('Utilisateur et toutes ses données supprimés avec succès', 'success')
     } catch (error) {
@@ -1006,17 +1019,11 @@ function App() {
                   <tr key={item.id}>
                     <td>
                        <div className="flex items-center gap-3">
-                        {item.image_url ? (
-                          <img 
-                            src={item.image_url} 
-                            alt="Preuve" 
-                            className="w-10 h-10 rounded-full object-cover border border-gray-200"
-                          />
-                        ) : (
-                          <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                            <User className="w-5 h-5 text-gray-400" />
-                          </div>
-                        )}
+                        <PhotoPreuve
+                          key={liensPhotos[item.image_url]}
+                          lien={liensPhotos[item.image_url]}
+                          demanderLien={async () => (await demanderLiens(supabase, [item.image_url]))[item.image_url]}
+                        />
                         <div>
                           <p className="text-sm font-medium text-gray-900 dark:text-white">
                             {item.profiles?.full_name || 'Utilisateur inconnu'}
