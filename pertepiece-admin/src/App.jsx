@@ -154,7 +154,7 @@ function LoginPage({ onLogin, isLoading, onSignUpSuccess, setRegistering }) {
         }
 
         // Sign Up Logic
-        const { data, error: signUpError } = await supabase.auth.signUp({
+        const { error: signUpError } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -216,6 +216,7 @@ function LoginPage({ onLogin, isLoading, onSignUpSuccess, setRegistering }) {
         }
       }
     } catch (err) {
+      console.error('Erreur inattendue à la connexion ou à l\'inscription:', err)
       setError('Une erreur inattendue est survenue')
     } finally {
       setLocalLoading(false)
@@ -568,6 +569,7 @@ function App() {
       setShowAvatarMenu(false)
       showToast('Déconnexion réussie', 'success')
     } catch (error) {
+      console.error('Erreur de déconnexion:', error)
       showToast('Erreur lors de la déconnexion', 'error')
     }
   }
@@ -580,15 +582,6 @@ function App() {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric'
-    })
-  }
-
-  // Helper for Clock Format
-  const formatTime = (date) => {
-    return date.toLocaleTimeString('fr-FR', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
     })
   }
 
