@@ -39,6 +39,10 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        // Les tests JVM n'ont pas d'Android : Log.e ne fait rien au lieu d'échouer
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {

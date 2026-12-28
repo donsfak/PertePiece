@@ -1,5 +1,6 @@
 package com.adam.pertepiece
 
+import android.os.SystemClock
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.gotrue.Auth // <-- C'est ici que ça change !
 import io.github.jan.supabase.postgrest.Postgrest
@@ -18,4 +19,6 @@ object SupabaseClient {
         install(Auth)
         install(Storage)
     }
+
+    val declarations = DepotDeclarations(client, PhotosDeclarations(client, SystemClock::elapsedRealtime))
 }

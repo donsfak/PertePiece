@@ -11,6 +11,7 @@ Déclaration de perte de pièce administrative en Côte d'Ivoire. Ancien projet 
 Android, depuis la racine (`ANDROID_HOME` doit pointer vers le SDK) :
 
 - Tests : `./gradlew testDebugUnitTest`
+- Tests sur émulateur (traitement des photos) : `./gradlew connectedDebugAndroidTest`
 - Build : `./gradlew assembleDebug`
 - Analyse : `./gradlew lintDebug`
 
@@ -18,7 +19,12 @@ Dashboard, depuis `pertepiece-admin/`, avec Node 22.12 ou plus (Vite 7 ne prend 
 
 - Installation : `npm ci`
 - Analyse : `npm run lint`
+- Tests : `npm test`
 - Build : `npm run build`
+
+Base de données, depuis la racine (Docker requis) :
+
+- Tests : `./supabase/tests/lancer.sh`, dans un PostgreSQL jetable
 
 ## CI
 
@@ -34,6 +40,7 @@ Dashboard, depuis `pertepiece-admin/`, avec Node 22.12 ou plus (Vite 7 ne prend 
 - Statuts d'une déclaration (type `declaration_status`) : `EN_ATTENTE`, `EN_TRAITEMENT`, `VALIDEE`, `REJETEE`, `RETROUVE`. N'en utilise aucun autre.
 - Le citoyen crée en `EN_ATTENTE` et peut marquer `RETROUVE`. Seul l'admin donne `EN_TRAITEMENT`, `VALIDEE` et `REJETEE`.
 - Le bucket `declarations` est privé : enregistre le chemin de la photo et affiche-la avec un lien temporaire, jamais avec `publicUrl`.
+- Une photo est rangée dans `<id du citoyen>/<uuid>.jpg`. Elle est effacée avant sa déclaration, et l'archive n'en garde pas le chemin.
 
 ## Dépendances
 

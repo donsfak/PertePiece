@@ -15,11 +15,12 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import coil.load
 import io.github.jan.supabase.gotrue.auth
-import io.github.jan.supabase.postgrest.from
-import io.github.jan.supabase.storage.storage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import java.nio.ByteBuffer
 import java.util.Calendar
 import java.util.Locale
 
@@ -28,16 +29,14 @@ class DeclarationFormActivity : AppCompatActivity() {
     private var declarationIdToEdit: String? = null
 
     // Variables pour l'image
-    private var imageUri: Uri? = null
+    private var photoPreparee: ByteArray? = null
     private lateinit var ivPreview: ImageView
+    private lateinit var btnSubmit: Button
+    private lateinit var btnSelectImage: Button
 
     // Le sélecteur d'image (Galerie)
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null) {
-            imageUri = uri
-            ivPreview.setImageURI(uri) // Affiche l'aperçu
-            ivPreview.visibility = View.VISIBLE
-        }
+        if (uri != null) choisirPhoto(uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,9 +48,9 @@ class DeclarationFormActivity : AppCompatActivity() {
         val inputDate = findViewById<EditText>(R.id.inputDate)
         val inputLocation = findViewById<EditText>(R.id.inputLocation)
         val inputDescription = findViewById<EditText>(R.id.inputDescription)
-        val btnSubmit = findViewById<Button>(R.id.btnSubmit)
+        btnSubmit = findViewById<Button>(R.id.btnSubmit)
         val headerTitle = findViewById<TextView>(R.id.tvHeaderTitle)
-        val btnSelectImage = findViewById<Button>(R.id.btnSelectImage)
+        btnSelectImage = findViewById<Button>(R.id.btnSelectImage)
         val btnBack = findViewById<ImageButton>(R.id.btnBack)
 
         ivPreview = findViewById(R.id.ivPreview)
@@ -139,77 +138,73 @@ class DeclarationFormActivity : AppCompatActivity() {
                     return@setOnClickListener
                 }
 
-                // On lance le processus (Upload -> Database)
+                val user = SupabaseClient.client.auth.currentUserOrNull()
+                if (user == null) {
+                    Toast.makeText(this, "Erreur : Non connecté", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                // On lance le processus (Photo -> Database)
+                bloquerBoutons(true) // Évite un double envoi
                 lifecycleScope.launch {
                     try {
-                        val user = SupabaseClient.client.auth.currentUserOrNull()
-                        if (user != null) {
-
-                            // A. UPLOAD DE L'IMAGE (Si une image est choisie)
-                            var imageUrl: String? = null
-
-                            if (imageUri != null) {
-                                // Lire les données de l'image
-                                val byteArray = contentResolver.openInputStream(imageUri!!)?.readBytes()
-                                if (byteArray != null) {
-                                    // Nom unique : img-TIMESTAMP.jpg
-                                    val fileName = "img-${System.currentTimeMillis()}.jpg"
-                                    val bucket = SupabaseClient.client.storage.from("declarations")
-
-                                    // Upload
-                                    bucket.upload(fileName, byteArray)
-
-                                    // Récupérer l'URL publique
-                                    imageUrl = bucket.publicUrl(fileName)
-                                }
-                            }
-
-                            // B. SAUVEGARDE EN BASE DE DONNÉES
-                            if (declarationIdToEdit != null) {
-                                // MODE UPDATE
-                                SupabaseClient.client.from("declarations").update(
-                                    {
-                                        set("document_type_id", selectedDoc.id)
-                                        set("incident_date", formattedDate)
-                                        set("incident_location", locationStr)
-                                        set("description", descriptionStr)
-                                        // On met à jour l'image SEULEMENT si une nouvelle a été envoyée
-                                        if (imageUrl != null) {
-                                            set("image_url", imageUrl)
-                                        }
-                                    }
-                                ) {
-                                    filter {
-                                        eq("id", declarationIdToEdit!!)
-                                    }
-                                }
-                                Toast.makeText(this@DeclarationFormActivity, "Déclaration mise à jour !", Toast.LENGTH_LONG).show()
-                            } else {
-                                // MODE INSERT (Nouvelle déclaration)
-                                val newDeclaration = Declaration(
-                                    userId = user.id,
-                                    documentTypeId = selectedDoc.id,
-                                    incidentDate = formattedDate,
-                                    incidentLocation = locationStr,
-                                    description = descriptionStr,
-                                    status = "EN_ATTENTE",
-                                    imageUrl = imageUrl // On ajoute l'URL ici
-                                )
-                                SupabaseClient.client.from("declarations").insert(newDeclaration)
-                                Toast.makeText(this@DeclarationFormActivity, "Déclaration enregistrée !", Toast.LENGTH_LONG).show()
-                            }
-
-                            finish() // Ferme l'écran
-                        } else {
-                            Toast.makeText(this@DeclarationFormActivity, "Erreur : Non connecté", Toast.LENGTH_SHORT).show()
+                        val ancienneEffacee = SupabaseClient.declarations.enregistrer(
+                            Declaration(
+                                id = declarationIdToEdit,
+                                userId = user.id,
+                                documentTypeId = selectedDoc.id,
+                                incidentDate = formattedDate,
+                                incidentLocation = locationStr,
+                                description = descriptionStr,
+                                status = "EN_ATTENTE" // Ignoré en modification
+                            ),
+                            photoPreparee
+                        )
+                        val message = when {
+                            !ancienneEffacee -> "Déclaration mise à jour, mais l'ancienne photo n'a pas pu être effacée."
+                            declarationIdToEdit != null -> "Déclaration mise à jour !"
+                            else -> "Déclaration enregistrée !"
                         }
+                        Toast.makeText(this@DeclarationFormActivity, message, Toast.LENGTH_LONG).show()
+                        finish() // Ferme l'écran
+                    } catch (e: CancellationException) {
+                        throw e // Écran quitté : rien à afficher
                     } catch (e: Exception) {
-                        Toast.makeText(this@DeclarationFormActivity, "Erreur envoi: ${e.message}", Toast.LENGTH_LONG).show()
-                        e.printStackTrace()
+                        val message = messagePour(e, "Enregistrement impossible. Vérifiez votre connexion puis réessayez.")
+                        Toast.makeText(this@DeclarationFormActivity, message, Toast.LENGTH_LONG).show()
+                        journaliser("Enregistrement d'une déclaration", e)
+                        bloquerBoutons(false)
                     }
                 }
             } else {
                 Toast.makeText(this, "Le lieu est obligatoire", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    /** Pendant la préparation ou l'envoi d'une photo, on ne peut ni en choisir une autre ni soumettre. */
+    private fun bloquerBoutons(bloquer: Boolean) {
+        btnSubmit.isEnabled = !bloquer
+        btnSelectImage.isEnabled = !bloquer
+    }
+
+    /** Prépare la photo tout de suite : une photo refusée est signalée avant l'envoi du formulaire. */
+    private fun choisirPhoto(uri: Uri) {
+        bloquerBoutons(true)
+        lifecycleScope.launch {
+            try {
+                val jpeg = preparerPhoto(this@DeclarationFormActivity, uri)
+                photoPreparee = jpeg
+                ivPreview.load(ByteBuffer.wrap(jpeg)) // Affiche l'aperçu
+                ivPreview.visibility = View.VISIBLE
+            } catch (e: CancellationException) {
+                throw e // Écran quitté : rien à afficher
+            } catch (e: Exception) {
+                val message = messagePour(e, "Cette photo est illisible. Choisissez-en une autre.")
+                Toast.makeText(this@DeclarationFormActivity, message, Toast.LENGTH_LONG).show()
+                journaliser("Préparation d'une photo", e)
+            } finally {
+                bloquerBoutons(false)
             }
         }
     }

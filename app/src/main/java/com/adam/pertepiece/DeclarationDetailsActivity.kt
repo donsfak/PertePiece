@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import coil.load // Indispensable pour charger l'image
 import io.github.jan.supabase.postgrest.from
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -61,9 +62,10 @@ class DeclarationDetailsActivity : AppCompatActivity() {
         updateStatusView(declaration.status ?: "EN_ATTENTE")
 
         // --- GESTION IMAGE ---
-        if (!declaration.imageUrl.isNullOrEmpty()) {
+        val photo = declaration.photo
+        if (photo != null) {
             ivDetailImage.visibility = View.VISIBLE // On force l'affichage
-            ivDetailImage.load(declaration.imageUrl) {
+            ivDetailImage.load(photo) {
                 crossfade(true)
                 error(android.R.drawable.ic_menu_gallery)
             }
@@ -173,32 +175,20 @@ class DeclarationDetailsActivity : AppCompatActivity() {
              Toast.makeText(this, "Erreur: ID manquant", Toast.LENGTH_SHORT).show()
              return
         }
+        val btnDelete = findViewById<Button>(R.id.btnDelete)
+        btnDelete.isEnabled = false // Évite une deuxième suppression pendant la première
         lifecycleScope.launch {
             try {
-                // 1. Attempt Delete
-                SupabaseClient.client.from("declarations").delete {
-                    filter {
-                        eq("id", declarationId)
-                    }
-                }
-
-                // 2. Verify if it's actually gone
-                val check = SupabaseClient.client.from("declarations").select {
-                    filter { eq("id", declarationId) }
-                    count(io.github.jan.supabase.postgrest.query.Count.EXACT)
-                }.decodeList<Declaration>()
-
-                if (check.isNotEmpty()) {
-                    // It's still there!
-                    Toast.makeText(this@DeclarationDetailsActivity, "Erreur: Impossible de supprimer. Vérifiez les politiques RLS sur Supabase (DELETE policy).", Toast.LENGTH_LONG).show()
-                } else {
-                    // Success
-                    Toast.makeText(this@DeclarationDetailsActivity, "Déclaration supprimée avec succès", Toast.LENGTH_SHORT).show()
-                    finish()
-                }
+                SupabaseClient.declarations.supprimer(declarationId)
+                Toast.makeText(this@DeclarationDetailsActivity, "Déclaration supprimée avec succès", Toast.LENGTH_SHORT).show()
+                finish()
+            } catch (e: CancellationException) {
+                throw e // Écran quitté : rien à afficher
             } catch (e: Exception) {
-                Toast.makeText(this@DeclarationDetailsActivity, "Echec suppression: ${e.message}", Toast.LENGTH_LONG).show()
-                e.printStackTrace()
+                val message = messagePour(e, "Suppression impossible. Vérifiez votre connexion puis réessayez.")
+                Toast.makeText(this@DeclarationDetailsActivity, message, Toast.LENGTH_LONG).show()
+                journaliser("Suppression d'une déclaration", e)
+                btnDelete.isEnabled = true
             }
         }
     }

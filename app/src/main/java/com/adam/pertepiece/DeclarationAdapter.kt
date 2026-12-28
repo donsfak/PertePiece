@@ -58,7 +58,8 @@ class DeclarationAdapter(
         }
 
         // 4. GESTION DE L'IMAGE (CORRIGÉE) 📸
-        if (!item.imageUrl.isNullOrBlank()) {
+        val photo = item.photo
+        if (photo != null) {
             // CAS A : IL Y A UNE PHOTO
             // 1. On enlève le filtre de couleur (sinon la photo sera grise)
             holder.ivItemImage.clearColorFilter()
@@ -67,14 +68,14 @@ class DeclarationAdapter(
             holder.ivItemImage.scaleType = ImageView.ScaleType.CENTER_CROP
 
             // 3. On charge l'image
-            holder.ivItemImage.load(item.imageUrl) {
+            holder.ivItemImage.load(photo) {
                 crossfade(true)
                 // Placeholder pendant le chargement (optionnel)
                 placeholder(android.R.drawable.ic_menu_gallery)
                 error(android.R.drawable.ic_menu_gallery)
             }
         } else {
-            // CAS B : PAS DE PHOTO (URL vide ou null)
+            // CAS B : PAS DE PHOTO (aucune, ou ancienne adresse web)
             // 1. On annule tout chargement Coil en cours sur cette vue
             holder.ivItemImage.load(null) // Important pour stopper Coil
 
