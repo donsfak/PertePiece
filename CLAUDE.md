@@ -20,6 +20,11 @@ Dashboard, depuis `pertepiece-admin/`, avec Node 22.12 ou plus (Vite 7 ne prend 
 - Analyse : `npm run lint`
 - Build : `npm run build`
 
+## CI
+
+- `.github/workflows/ci.yml` lance les commandes ci-dessus sur chaque PR et sur `main`. Si une commande change ici, change-la aussi là-bas.
+- Une PR n'est prête que si la CI est verte. Si elle est rouge, lis les logs et corrige la cause : ni test ignoré, ni `continue-on-error`.
+
 ## Base de données
 
 - Ne modifie jamais la base toi-même. Tout changement est un nouveau fichier SQL dans `supabase/migrations/`, testé, que l'utilisateur lance dans Supabase > SQL Editor.
