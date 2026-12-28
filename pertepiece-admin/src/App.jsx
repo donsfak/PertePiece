@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { supabase } from './supabaseClient'
+import { accesSuivant, verifierAcces } from './acces'
 import { demanderLiens, supprimerCompte, supprimerDeclaration } from './photos'
 import PhotoPreuve from './PhotoPreuve'
 import { jsPDF } from 'jspdf'
@@ -121,123 +122,11 @@ function Toast({ message, type, onClose }) {
   )
 }
 
-// Login Page Component
-function LoginPage({ onLogin, isLoading, onSignUpSuccess, setRegistering }) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [fullName, setFullName] = useState('')
-  const [error, setError] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
-  const [localLoading, setLocalLoading] = useState(false)
-  const [isSignUp, setIsSignUp] = useState(false)
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
-    setSuccessMessage('')
-    
-    // Validation
-    if (!email || !password) {
-      setError('Veuillez remplir tous les champs')
-      return
-    }
-
-    if (isSignUp && !fullName.trim()) {
-      setError('Veuillez entrer votre nom complet')
-      return
-    }
-
-    setLocalLoading(true)
-    try {
-      if (isSignUp) {
-        // Set registration flag to prevent dashboard flash
-        if (setRegistering) {
-          setRegistering(true)
-        }
-
-        // Sign Up Logic
-        const { error: signUpError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              full_name: fullName.trim()
-            }
-          }
-        })
-
-        if (signUpError) {
-          console.error('Sign up error:', signUpError)
-          // Clear registration flag on error
-          if (setRegistering) {
-            setRegistering(false)
-          }
-          
-          let errorMessage = 'Erreur lors de l\'inscription'
-          
-          if (signUpError.message.includes('already registered')) {
-            errorMessage = 'Cet email est déjà utilisé'
-          } else if (signUpError.message.includes('Password')) {
-            errorMessage = 'Le mot de passe doit contenir au moins 6 caractères'
-          } else if (signUpError.message.includes('email')) {
-            errorMessage = 'Adresse email invalide'
-          }
-          
-          setError(errorMessage)
-          return
-        }
-
-        // Force logout to prevent auto-login
-        await supabase.auth.signOut()
-        
-        // Clear registration flag after signOut is complete
-        if (setRegistering) {
-          setRegistering(false)
-        }
-        
-        // Keep email pre-filled for easy login, clear password only
-        setPassword('')
-        setFullName('')
-        
-        // IMPORTANT: Set success message BEFORE switching mode
-        // This ensures the message is visible when the login form renders
-        setSuccessMessage('Compte créé avec succès ! Veuillez vous connecter avec vos identifiants.')
-        
-        // Then switch to login mode
-        setIsSignUp(false)
-
-        if (onSignUpSuccess) {
-          onSignUpSuccess()
-        }
-      } else {
-        // Login Logic
-        const result = await onLogin(email, password)
-        
-        if (result && result.error) {
-          setError(result.error)
-        }
-      }
-    } catch (err) {
-      console.error('Erreur inattendue à la connexion ou à l\'inscription:', err)
-      setError('Une erreur inattendue est survenue')
-    } finally {
-      setLocalLoading(false)
-    }
-  }
-
-  // Toggle between Login and Sign Up
-  const toggleMode = () => {
-    setIsSignUp(!isSignUp)
-    setError('')
-    setSuccessMessage('')
-  }
-
-  const showLoading = isLoading || localLoading
-
+// Card shared by the login and access denied screens
+function AuthCard({ children }) {
   return (
     <div className="min-h-screen bg-linear-to-br from-primary-500 via-primary-600 to-primary-700 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        {/* Login/SignUp Card */}
         <div className="bg-white rounded-3xl shadow-2xl p-8 transition-all">
           {/* Logo */}
           <div className="text-center mb-8">
@@ -245,137 +134,167 @@ function LoginPage({ onLogin, isLoading, onSignUpSuccess, setRegistering }) {
               <FileSearch className="w-10 h-10 text-white" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900">PertePiece</h1>
-            <p className="text-gray-500 mt-1">{isSignUp ? 'Créer un compte' : 'Administration'}</p>
+            <p className="text-gray-500 mt-1">Administration</p>
           </div>
-
-          {/* Success Message */}
-          {successMessage && (
-            <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-3 shadow-sm animate-fade-in" role="alert">
-              <div className="shrink-0 mt-0.5">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-emerald-800">Succès</p>
-                <p className="text-sm text-emerald-600 mt-1">{successMessage}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Error Popup */}
-          {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 shadow-sm" role="alert">
-              <div className="shrink-0 mt-0.5">
-                <AlertCircle className="w-5 h-5 text-red-600" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-red-800">{isSignUp ? 'Erreur d\'inscription' : 'Erreur de connexion'}</p>
-                <p className="text-sm text-red-600 mt-1">{error}</p>
-              </div>
-              <button 
-                onClick={() => setError('')}
-                className="shrink-0 text-red-400 hover:text-red-600 transition-colors"
-                aria-label="Fermer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-          )}
-
-          {/* Login/SignUp Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Full Name - Only in Sign Up Mode */}
-            {isSignUp && (
-              <div className="animate-fade-in">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nom complet
-                </label>
-                <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <input
-                    type="text"
-                    autoComplete="name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className={`w-full pl-12 pr-4 py-3 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white transition-all ${error ? 'border-red-300 bg-red-50/30' : 'border-gray-200'}`}
-                    placeholder="Jean Dupont"
-                  />
-                </div>
-              </div>
-            )}
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Adresse email
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={`w-full pl-12 pr-4 py-3 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white transition-all ${error ? 'border-red-300 bg-red-50/30' : 'border-gray-200'}`}
-                  placeholder="admin@pertepiece.com"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Mot de passe
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
-                  type="password"
-                  autoComplete={isSignUp ? "new-password" : "current-password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className={`w-full pl-12 pr-4 py-3 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white transition-all ${error ? 'border-red-300 bg-red-50/30' : 'border-gray-200'}`}
-                  placeholder="••••••••"
-                />
-              </div>
-              {isSignUp && (
-                <p className="text-xs text-gray-400 mt-1">Minimum 6 caractères</p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={showLoading}
-              className="w-full py-3 bg-linear-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white rounded-xl font-semibold text-sm transition-all shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {showLoading ? (
-                <>
-                  <RefreshCw className="w-5 h-5 animate-spin" />
-                  {isSignUp ? 'Inscription...' : 'Connexion...'}
-                </>
-              ) : (
-                isSignUp ? 'S\'inscrire' : 'Se connecter'
-              )}
-            </button>
-          </form>
-
-          {/* Toggle Login/SignUp */}
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={toggleMode}
-              className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors"
-            >
-              {isSignUp 
-                ? 'Déjà un compte ? Se connecter' 
-                : 'Pas encore de compte ? S\'inscrire'}
-            </button>
-          </div>
-
-          {/* Footer */}
-          <p className="text-center text-xs text-gray-400 mt-6">
-            {isSignUp ? 'Créez votre compte administrateur' : 'Accès réservé aux administrateurs'}
-          </p>
+          {children}
         </div>
       </div>
     </div>
+  )
+}
+
+// Shown to a signed-in account that is not an admin, or whose role could not be read
+function AccessDenied({ email, unreadable, onRetry, onLogout }) {
+  return (
+    <AuthCard>
+      <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 shadow-sm" role="alert">
+        <div className="shrink-0 mt-0.5">
+          <ShieldAlert className="w-5 h-5 text-red-600" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-red-800">{unreadable ? 'Vérification impossible' : 'Accès refusé'}</p>
+          <p className="text-sm text-red-600 mt-1">
+            {unreadable
+              ? 'Vos droits n\'ont pas pu être vérifiés. Vérifiez votre connexion puis réessayez.'
+              : 'Ce compte n\'est pas administrateur. Pour déclarer une perte, utilisez l\'application mobile.'}
+          </p>
+          <p className="text-xs text-red-600 mt-2 break-words">Connecté en tant que : {email}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onLogout}
+        className="w-full py-3 bg-linear-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white rounded-xl font-semibold text-sm transition-all shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40 flex items-center justify-center gap-2"
+      >
+        <LogOut className="w-5 h-5" />
+        Se déconnecter
+      </button>
+      <div className="mt-6 text-center">
+        <button
+          type="button"
+          onClick={onRetry}
+          className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors"
+        >
+          Vérifier à nouveau
+        </button>
+      </div>
+    </AuthCard>
+  )
+}
+
+// Login Page Component
+function LoginPage({ onLogin, isLoading }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [localLoading, setLocalLoading] = useState(false)
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    
+    // Validation
+    if (!email || !password) {
+      setError('Veuillez remplir tous les champs')
+      return
+    }
+
+    setLocalLoading(true)
+    try {
+      const result = await onLogin(email, password)
+      
+      if (result && result.error) {
+        setError(result.error)
+      }
+    } catch (err) {
+      console.error('Erreur inattendue à la connexion:', err)
+      setError('Une erreur inattendue est survenue')
+    } finally {
+      setLocalLoading(false)
+    }
+  }
+
+  const showLoading = isLoading || localLoading
+
+  return (
+    <AuthCard>
+      {/* Error Popup */}
+      {error && (
+        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 shadow-sm" role="alert">
+          <div className="shrink-0 mt-0.5">
+            <AlertCircle className="w-5 h-5 text-red-600" />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-red-800">Erreur de connexion</p>
+            <p className="text-sm text-red-600 mt-1">{error}</p>
+          </div>
+          <button 
+            onClick={() => setError('')}
+            className="shrink-0 text-red-400 hover:text-red-600 transition-colors"
+            aria-label="Fermer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+
+      {/* Login Form */}
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Adresse email
+          </label>
+          <div className="relative">
+            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={`w-full pl-12 pr-4 py-3 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white transition-all ${error ? 'border-red-300 bg-red-50/30' : 'border-gray-200'}`}
+              placeholder="admin@pertepiece.com"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Mot de passe
+          </label>
+          <div className="relative">
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={`w-full pl-12 pr-4 py-3 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-white transition-all ${error ? 'border-red-300 bg-red-50/30' : 'border-gray-200'}`}
+              placeholder="••••••••"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={showLoading}
+          className="w-full py-3 bg-linear-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white rounded-xl font-semibold text-sm transition-all shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          {showLoading ? (
+            <>
+              <RefreshCw className="w-5 h-5 animate-spin" />
+              Connexion...
+            </>
+          ) : (
+            'Se connecter'
+          )}
+        </button>
+      </form>
+
+      {/* Footer */}
+      <p className="text-center text-xs text-gray-400 mt-6">
+        Accès réservé aux administrateurs
+      </p>
+    </AuthCard>
   )
 }
 
@@ -383,6 +302,9 @@ function App() {
   // Auth state
   const [session, setSession] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
+  const [access, setAccess] = useState(null)
+  const [accessAttempt, setAccessAttempt] = useState(0)
+  const namedUserId = useRef(null)
   
   const [declarations, setDeclarations] = useState([])
   const [liensPhotos, setLiensPhotos] = useState({})
@@ -405,9 +327,6 @@ function App() {
   // Avatar dropdown state
   const [showAvatarMenu, setShowAvatarMenu] = useState(false)
   const avatarRef = useRef(null)
-  
-  // Registration in progress flag - prevents dashboard flash during sign-up
-  const isRegistering = useRef(false)
   
   // Settings state
   const [adminName, setAdminName] = useState('Admin')
@@ -481,47 +400,48 @@ function App() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Check auth session on mount AND fetch Admin Profile
+  // Check auth session on mount
   useEffect(() => {
     const initSession = async () => {
       const { data: { session } } = await supabase.auth.getSession()
       setSession(session)
-      
-      if (session?.user) {
-        // Récupérer le nom de l'admin depuis la table profiles
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('full_name')
-          .eq('id', session.user.id)
-          .single()
-        
-        if (profile && profile.full_name) {
-          setAdminName(profile.full_name)
-        }
-        
-        setNotificationEmail(session.user.email)
-      }
       setAuthLoading(false)
     }
 
     initSession()
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      // Block session updates during registration to prevent dashboard flash
-      if (isRegistering.current) {
-        console.log('Registration in progress - ignoring session update')
-        return
-      }
       setSession(session)
+      if (!session) setAccess(null) // The next sign-in must be checked from scratch
     })
 
     return () => subscription.unsubscribe()
   }, [])
 
-  // Registration flag setter - passed to LoginPage
-  const setRegistering = (value) => {
-    isRegistering.current = value
-  }
+  // Read the role of the signed-in account, again each time its session is renewed
+  useEffect(() => {
+    if (!session) return
+    let outdated = false
+
+    const checkAccess = async () => {
+      const result = await verifierAcces(supabase, session.user.id)
+      if (outdated) return
+      setAccess(previous => accesSuivant(previous, result))
+      // Only once per account: a later check must not overwrite a name being edited in the settings
+      if (result.etat === 'admin' && namedUserId.current !== result.userId) {
+        namedUserId.current = result.userId
+        setAdminName(result.nom || 'Admin')
+        setNotificationEmail(session.user.email)
+      }
+    }
+
+    checkAccess()
+    return () => { outdated = true }
+  }, [session, accessAttempt])
+
+  // An answer about a previous account never applies to the current one
+  const currentAccess = access?.userId === session?.user?.id ? access?.etat : undefined
+  const isAdmin = currentAccess === 'admin'
 
   // Show toast helper
   const showToast = (message, type = 'success') => {
@@ -569,6 +489,7 @@ function App() {
     try {
       await supabase.auth.signOut()
       setSession(null)
+      setAccess(null)
       setShowAvatarMenu(false)
       showToast('Déconnexion réussie', 'success')
     } catch (error) {
@@ -623,10 +544,10 @@ function App() {
   }
 
   useEffect(() => {
-    if (session) {
+    if (session && isAdmin) {
       fetchDeclarations()
     }
-  }, [session])
+  }, [session, isAdmin])
 
   // Helper function for document names
   const getDocName = (id) => {
@@ -879,7 +800,7 @@ function App() {
 
   const headerInfo = getHeaderInfo()
 
-  if (authLoading && !session) {
+  if ((authLoading && !session) || (session && !currentAccess)) {
     return (
       <div className="min-h-screen bg-linear-to-br from-primary-500 via-primary-600 to-primary-700 flex items-center justify-center">
         <div className="text-center">
@@ -891,7 +812,21 @@ function App() {
   }
 
   if (!session) {
-    return <LoginPage onLogin={handleLogin} isLoading={authLoading} setRegistering={setRegistering} />
+    return <LoginPage onLogin={handleLogin} isLoading={authLoading} />
+  }
+
+  if (!isAdmin) {
+    return (
+      <AccessDenied
+        email={session.user.email}
+        unreadable={currentAccess === 'erreur'}
+        onRetry={() => {
+          setAccess(null) // Shows the loading screen, even if the answer is the same
+          setAccessAttempt(n => n + 1)
+        }}
+        onLogout={handleLogout}
+      />
+    )
   }
 
   const renderDashboard = () => (
