@@ -16,6 +16,8 @@ Application **Android (Kotlin)** pour déclarer la perte d'une pièce d'identit�
 2. Renseigner l'URL du projet Supabase et sa clé publique (`anon`) dans `SupabaseClient.kt`. Ne jamais y mettre la clé `service_role`.
 3. Sélectionner un appareil puis cliquer sur **Run ▶**.
 
+Le dashboard (`pertepiece-admin/`) n'accepte que les comptes `ADMIN` et ne crée aucun compte : s'inscrire dans l'app, puis passer `profiles.role` à `ADMIN` en SQL.
+
 ## Structure
 
 | Fichier | Rôle |
