@@ -5,6 +5,7 @@ import { demanderLiens, supprimerCompte, supprimerDeclaration } from './photos'
 import PhotoPreuve from './PhotoPreuve'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import { ajouterMention } from './mentionPdf'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -738,6 +739,7 @@ function App() {
       doc.setFontSize(8)
       doc.setTextColor(150)
       doc.text('PertePiece Administration System', pageWidth / 2, pageHeight - 10, { align: 'center' })
+      ajouterMention(doc)
       
       doc.save(`rapport-pertepiece-${formattedDate.replace(/\//g, '-')}.pdf`)
       showToast('Rapport PDF téléchargé', 'success')
