@@ -21,8 +21,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import java.nio.ByteBuffer
-import java.util.Calendar
-import java.util.Locale
+import java.time.LocalDate
 
 class DeclarationFormActivity : AppCompatActivity() {
 
@@ -55,32 +54,7 @@ class DeclarationFormActivity : AppCompatActivity() {
 
         ivPreview = findViewById(R.id.ivPreview)
 
-        // --- CORRECTION : CALENDRIER INTELLIGENT (Une seule fois !) ---
-        inputDate.setOnClickListener {
-            // A. On récupère la date actuelle
-            val calendar = Calendar.getInstance()
-            val year = calendar.get(Calendar.YEAR)
-            val month = calendar.get(Calendar.MONTH)
-            val day = calendar.get(Calendar.DAY_OF_MONTH)
-
-            // B. On ouvre la fenêtre de calendrier
-            val datePickerDialog = DatePickerDialog(
-                this,
-                { _, selectedYear, selectedMonth, selectedDay ->
-                    // C. Quand l'utilisateur choisit, on formate : JJ/MM/AAAA
-                    val formattedDate = String.format(Locale.getDefault(), "%02d/%02d/%04d", selectedDay, selectedMonth + 1, selectedYear)
-
-                    // D. On écrit le résultat dans le champ
-                    inputDate.setText(formattedDate)
-                },
-                year, month, day
-            )
-
-            // (Optionnel) Empêcher de choisir une date dans le futur
-            datePickerDialog.datePicker.maxDate = System.currentTimeMillis()
-
-            datePickerDialog.show()
-        }
+        inputDate.setOnClickListener { creerCalendrier(inputDate).show() }
 
         // 2. Remplir le menu déroulant
         val docTypes = listOf(
@@ -106,7 +80,7 @@ class DeclarationFormActivity : AppCompatActivity() {
             declarationIdToEdit = declaration.id
 
             // Remplir les champs
-            inputDate.setText(declaration.incidentDate)
+            inputDate.setText(dateAffichee(declaration.incidentDate))
             inputLocation.setText(declaration.incidentLocation)
             inputDescription.setText(declaration.description)
 
@@ -132,7 +106,7 @@ class DeclarationFormActivity : AppCompatActivity() {
             val descriptionStr = inputDescription.text.toString()
 
             if (locationStr.isNotBlank()) {
-                val formattedDate = formatDateForSupabase(dateStr)
+                val formattedDate = datePourBase(dateStr)
                 if (formattedDate == null) {
                     Toast.makeText(this, "Format de date invalide (JJ/MM/AAAA)", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
@@ -182,6 +156,21 @@ class DeclarationFormActivity : AppCompatActivity() {
         }
     }
 
+    /** S'ouvre sur la date déjà saisie, ou sur aujourd'hui si le champ est vide. */
+    internal fun creerCalendrier(inputDate: EditText): DatePickerDialog {
+        val depart = lireDateAffichee(inputDate.text.toString()) ?: LocalDate.now()
+        val calendrier = DatePickerDialog(
+            this,
+            { _, annee, mois, jour ->
+                // Le calendrier Android compte les mois à partir de 0
+                inputDate.setText(dateAffichee(LocalDate.of(annee, mois + 1, jour)))
+            },
+            depart.year, depart.monthValue - 1, depart.dayOfMonth
+        )
+        calendrier.datePicker.maxDate = System.currentTimeMillis() // Pas de perte dans le futur
+        return calendrier
+    }
+
     /** Pendant la préparation ou l'envoi d'une photo, on ne peut ni en choisir une autre ni soumettre. */
     private fun bloquerBoutons(bloquer: Boolean) {
         btnSubmit.isEnabled = !bloquer
@@ -207,18 +196,5 @@ class DeclarationFormActivity : AppCompatActivity() {
                 bloquerBoutons(false)
             }
         }
-    }
-
-    private fun formatDateForSupabase(dateInput: String): String? {
-        val regex = Regex("""^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$""")
-        val match = regex.find(dateInput)
-
-        if (match != null) {
-            val (day, month, year) = match.destructured
-            val dayPad = day.padStart(2, '0')
-            val monthPad = month.padStart(2, '0')
-            return "$year-$monthPad-$dayPad"
-        }
-        return null
     }
 }

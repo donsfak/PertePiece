@@ -55,7 +55,7 @@ class DeclarationDetailsActivity : AppCompatActivity() {
 
         // 3. Bind Data
         tvDocType.text = getDocName(declaration.documentTypeId ?: 0L)
-        tvDate.text = declaration.incidentDate
+        tvDate.text = dateAffichee(declaration.incidentDate)
         tvLocation.text = declaration.incidentLocation
         tvDescription.text = declaration.description
 
