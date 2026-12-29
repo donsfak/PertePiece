@@ -317,6 +317,7 @@ function App() {
   const [listError, setListError] = useState(false)
   const [readOrder] = useState(creerOrdre)
   const refreshFailed = useRef(false)
+  const listShown = useRef(false)
   const [changingStatusId, setChangingStatusId] = useState(null)
   const [declarationToReject, setDeclarationToReject] = useState(null)
   const [openDeclarationId, setOpenDeclarationId] = useState(null)
@@ -427,6 +428,7 @@ function App() {
         setAccess(null) // The next sign-in must be checked from scratch
         setOpenDeclarationId(null)
         readOrder.perimer()
+        listShown.current = false
       }
     })
 
@@ -564,6 +566,7 @@ function App() {
     setDeclarations(list)
     setListError(false)
     refreshFailed.current = false
+    listShown.current = true
   }
 
   // Fetch declarations
@@ -589,7 +592,7 @@ function App() {
 
   // Background refresh: no loading screen, and photos already shown keep their link
   const refreshDeclarations = useEffectEvent(async () => {
-    if (loading || document.hidden) return // Coming back to the tab already reloads the list
+    if (loading || document.hidden) return // Coming back to the tab already refreshes the list
     const read = readOrder.commencer()
     try {
       const list = await readDeclarations()
@@ -609,9 +612,10 @@ function App() {
   })
 
   useEffect(() => {
-    if (session && isAdmin) {
-      fetchDeclarations()
-    }
+    if (!session || !isAdmin) return
+    // The session also changes when it is renewed or when the admin comes back to the tab
+    if (listShown.current) refreshDeclarations()
+    else fetchDeclarations()
   }, [session, isAdmin])
 
   useEffect(() => {
@@ -1222,8 +1226,14 @@ function App() {
               <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Users className="w-10 h-10 text-gray-400" />
               </div>
-              <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Aucun utilisateur</h4>
-              <p className="text-gray-500 dark:text-gray-400">Aucune déclaration n'a été enregistrée.</p>
+              <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                {listUnavailable ? 'Liste indisponible' : 'Aucun utilisateur'}
+              </h4>
+              <p className="text-gray-500 dark:text-gray-400 max-w-sm">
+                {listUnavailable
+                  ? "Les utilisateurs n'ont pas pu être chargés. Vérifiez votre connexion puis actualisez le tableau de bord."
+                  : "Aucune déclaration n'a été enregistrée."}
+              </p>
             </div>
           </div>
         ) : (
