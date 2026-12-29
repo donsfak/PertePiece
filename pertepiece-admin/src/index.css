@@ -82,6 +82,21 @@
     @apply dark:bg-amber-900/30 dark:text-amber-400;
   }
 
+  .badge-info {
+    @apply bg-blue-100 text-blue-700;
+    @apply dark:bg-blue-900/30 dark:text-blue-400;
+  }
+
+  .badge-danger {
+    @apply bg-red-100 text-red-700;
+    @apply dark:bg-red-900/30 dark:text-red-400;
+  }
+
+  .badge-neutral {
+    @apply bg-gray-100 text-gray-700;
+    @apply dark:bg-gray-700 dark:text-gray-300;
+  }
+
   /* Toast notifications */
   .toast {
     @apply fixed top-6 right-6 z-100 flex items-center px-4 py-3 rounded-xl shadow-lg font-medium text-sm;
