@@ -22,7 +22,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import java.nio.ByteBuffer
 import java.time.LocalDate
-import java.util.Calendar
 
 class DeclarationFormActivity : AppCompatActivity() {
 
@@ -55,32 +54,7 @@ class DeclarationFormActivity : AppCompatActivity() {
 
         ivPreview = findViewById(R.id.ivPreview)
 
-        // --- CORRECTION : CALENDRIER INTELLIGENT (Une seule fois !) ---
-        inputDate.setOnClickListener {
-            // A. On récupère la date actuelle
-            val calendar = Calendar.getInstance()
-            val year = calendar.get(Calendar.YEAR)
-            val month = calendar.get(Calendar.MONTH)
-            val day = calendar.get(Calendar.DAY_OF_MONTH)
-
-            // B. On ouvre la fenêtre de calendrier
-            val datePickerDialog = DatePickerDialog(
-                this,
-                { _, selectedYear, selectedMonth, selectedDay ->
-                    // C. Quand l'utilisateur choisit, on formate : JJ/MM/AAAA
-                    val formattedDate = dateAffichee(LocalDate.of(selectedYear, selectedMonth + 1, selectedDay))
-
-                    // D. On écrit le résultat dans le champ
-                    inputDate.setText(formattedDate)
-                },
-                year, month, day
-            )
-
-            // (Optionnel) Empêcher de choisir une date dans le futur
-            datePickerDialog.datePicker.maxDate = System.currentTimeMillis()
-
-            datePickerDialog.show()
-        }
+        inputDate.setOnClickListener { creerCalendrier(inputDate).show() }
 
         // 2. Remplir le menu déroulant
         val docTypes = listOf(
@@ -180,6 +154,21 @@ class DeclarationFormActivity : AppCompatActivity() {
                 Toast.makeText(this, "Le lieu est obligatoire", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    /** S'ouvre sur la date déjà saisie, ou sur aujourd'hui si le champ est vide. */
+    internal fun creerCalendrier(inputDate: EditText): DatePickerDialog {
+        val depart = lireDateAffichee(inputDate.text.toString()) ?: LocalDate.now()
+        val calendrier = DatePickerDialog(
+            this,
+            { _, annee, mois, jour ->
+                // Le calendrier Android compte les mois à partir de 0
+                inputDate.setText(dateAffichee(LocalDate.of(annee, mois + 1, jour)))
+            },
+            depart.year, depart.monthValue - 1, depart.dayOfMonth
+        )
+        calendrier.datePicker.maxDate = System.currentTimeMillis() // Pas de perte dans le futur
+        return calendrier
     }
 
     /** Pendant la préparation ou l'envoi d'une photo, on ne peut ni en choisir une autre ni soumettre. */

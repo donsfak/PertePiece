@@ -24,8 +24,10 @@ fun dateAffichee(dateBase: String?): String {
 }
 
 /** Renvoie null si la date affichée est vide, mal écrite ou impossible. */
-fun datePourBase(dateAffichee: String): String? = try {
-    LocalDate.parse(dateAffichee, FORMAT_AFFICHE).toString()
+fun lireDateAffichee(dateAffichee: String): LocalDate? = try {
+    LocalDate.parse(dateAffichee, FORMAT_AFFICHE)
 } catch (_: DateTimeParseException) {
     null
 }
+
+fun datePourBase(dateAffichee: String): String? = lireDateAffichee(dateAffichee)?.toString()
