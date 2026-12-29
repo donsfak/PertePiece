@@ -114,7 +114,14 @@ class DeclarationFormActivity : AppCompatActivity() {
 
                 val user = SupabaseClient.client.auth.currentUserOrNull()
                 if (user == null) {
-                    Toast.makeText(this, "Erreur : Non connecté", Toast.LENGTH_SHORT).show()
+                    lifecycleScope.launch {
+                        val message = if (SupabaseClient.comptes.utilisateur() == null) {
+                            "Votre session a expiré. Reconnectez-vous."
+                        } else { // Session expirée pas encore renouvelée, faute de réseau
+                            "Enregistrement impossible. Vérifiez votre connexion puis réessayez."
+                        }
+                        Toast.makeText(this@DeclarationFormActivity, message, Toast.LENGTH_LONG).show()
+                    }
                     return@setOnClickListener
                 }
 

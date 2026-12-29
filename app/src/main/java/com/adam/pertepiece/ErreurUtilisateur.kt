@@ -1,7 +1,10 @@
 package com.adam.pertepiece
 
 import android.util.Log
+import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.exceptions.RestException
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import java.io.IOException
 
 /** Erreur dont le message, en français, peut être affiché tel quel dans un Toast (coupé après deux lignes). */
 class ErreurUtilisateur(message: String, cause: Throwable? = null) : Exception(message, cause)
@@ -9,6 +12,10 @@ class ErreurUtilisateur(message: String, cause: Throwable? = null) : Exception(m
 /** Le message à afficher : celui de l'erreur s'il est prévu pour l'utilisateur, sinon [parDefaut]. */
 fun messagePour(erreur: Exception, parDefaut: String): String =
     (erreur as? ErreurUtilisateur)?.message ?: parDefaut
+
+/** Vrai si le serveur n'a pas pu être joint, faux s'il a répondu par une erreur. */
+fun estPanneReseau(erreur: Exception): Boolean =
+    erreur is HttpRequestException || erreur is HttpRequestTimeoutException || erreur is IOException
 
 /**
  * Note une erreur dans les logs sans son message : celui de [RestException] contient

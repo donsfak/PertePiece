@@ -6,14 +6,21 @@ import io.github.jan.supabase.gotrue.SessionSource
 import io.github.jan.supabase.gotrue.SessionStatus
 import io.github.jan.supabase.gotrue.auth
 import io.github.jan.supabase.gotrue.providers.builtin.Email
+import io.github.jan.supabase.gotrue.user.UserInfo
 import io.github.jan.supabase.gotrue.user.UserSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -23,6 +30,9 @@ const val LONGUEUR_MIN_MOT_DE_PASSE = 8
 /** Limite du serveur, en octets : une lettre accentuée en compte deux. */
 private const val TAILLE_MAX_MOT_DE_PASSE = 72
 
+/** L'état de la session, pour choisir l'écran à montrer au lancement. */
+enum class EtatSession { ABSENTE, CHARGEMENT, OUVERTE, HORS_LIGNE }
+
 /**
  * Les opérations sur le compte du citoyen. Quand la réponse du serveur dépend de l'existence
  * d'un compte, l'app ne le montre pas. Une exception est notée dans [inscrire].
@@ -31,6 +41,39 @@ class Comptes(private val client: SupabaseClient) {
 
     /** Survit aux écrans : la session peut revenir après la fermeture du profil. */
     private val portee = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /**
+     * Suit la session enregistrée. Une session expirée est en CHARGEMENT pendant son renouvellement, puis
+     * HORS_LIGNE sans réseau : la bibliothèque réessaie alors toutes les 10 s. ABSENTE si le serveur la refuse.
+     */
+    fun suivreSession(): Flow<EtatSession> = flow {
+        // Lecture sur le téléphone : la réponse ne dépend pas du réseau
+        if (client.auth.sessionManager.loadSession() == null) {
+            emit(EtatSession.ABSENTE)
+            return@flow
+        }
+        emitAll(client.auth.sessionStatus.map { statut ->
+            when (statut) {
+                is SessionStatus.Authenticated -> EtatSession.OUVERTE
+                SessionStatus.LoadingFromStorage -> EtatSession.CHARGEMENT
+                SessionStatus.NetworkError -> EtatSession.HORS_LIGNE
+                is SessionStatus.NotAuthenticated -> EtatSession.ABSENTE
+            }
+        })
+    }.distinctUntilChanged() // Un simple renouvellement du jeton ne recharge pas la liste
+
+    /**
+     * Renouvelle tout de suite une session expirée, sans attendre le prochain essai de la bibliothèque.
+     * Un refus du serveur est seulement signalé : c'est l'essai de la bibliothèque qui ferme la session.
+     */
+    suspend fun renouvelerSession() {
+        val expiree = client.auth.sessionManager.loadSession() ?: return
+        val nouvelle = client.auth.refreshSession(expiree.refreshToken)
+        client.auth.importSession(nouvelle, source = SessionSource.Refresh(expiree))
+    }
+
+    /** Lu sur le téléphone : connu aussi hors ligne avec une session expirée. */
+    suspend fun utilisateur(): UserInfo? = client.auth.sessionManager.loadSession()?.user
 
     suspend fun connecter(email: String, motDePasse: String) {
         try {
@@ -107,6 +150,8 @@ class Comptes(private val client: SupabaseClient) {
 
     /** Efface toujours la session du téléphone, même si le serveur ne répond pas. */
     suspend fun deconnecter(): Unit = withContext(NonCancellable) {
+        // Au démarrage de l'app, la bibliothèque réécrirait la session qu'elle est en train de lire
+        withTimeoutOrNull(2_000) { client.auth.awaitInitialization() }
         val fermee = client.auth.sessionManager.loadSession()
         try {
             client.auth.signOut()
