@@ -21,8 +21,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import java.nio.ByteBuffer
+import java.time.LocalDate
 import java.util.Calendar
-import java.util.Locale
 
 class DeclarationFormActivity : AppCompatActivity() {
 
@@ -68,7 +68,7 @@ class DeclarationFormActivity : AppCompatActivity() {
                 this,
                 { _, selectedYear, selectedMonth, selectedDay ->
                     // C. Quand l'utilisateur choisit, on formate : JJ/MM/AAAA
-                    val formattedDate = String.format(Locale.getDefault(), "%02d/%02d/%04d", selectedDay, selectedMonth + 1, selectedYear)
+                    val formattedDate = dateAffichee(LocalDate.of(selectedYear, selectedMonth + 1, selectedDay))
 
                     // D. On écrit le résultat dans le champ
                     inputDate.setText(formattedDate)
@@ -106,7 +106,7 @@ class DeclarationFormActivity : AppCompatActivity() {
             declarationIdToEdit = declaration.id
 
             // Remplir les champs
-            inputDate.setText(declaration.incidentDate)
+            inputDate.setText(dateAffichee(declaration.incidentDate))
             inputLocation.setText(declaration.incidentLocation)
             inputDescription.setText(declaration.description)
 
@@ -132,7 +132,7 @@ class DeclarationFormActivity : AppCompatActivity() {
             val descriptionStr = inputDescription.text.toString()
 
             if (locationStr.isNotBlank()) {
-                val formattedDate = formatDateForSupabase(dateStr)
+                val formattedDate = datePourBase(dateStr)
                 if (formattedDate == null) {
                     Toast.makeText(this, "Format de date invalide (JJ/MM/AAAA)", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
@@ -207,18 +207,5 @@ class DeclarationFormActivity : AppCompatActivity() {
                 bloquerBoutons(false)
             }
         }
-    }
-
-    private fun formatDateForSupabase(dateInput: String): String? {
-        val regex = Regex("""^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$""")
-        val match = regex.find(dateInput)
-
-        if (match != null) {
-            val (day, month, year) = match.destructured
-            val dayPad = day.padStart(2, '0')
-            val monthPad = month.padStart(2, '0')
-            return "$year-$monthPad-$dayPad"
-        }
-        return null
     }
 }

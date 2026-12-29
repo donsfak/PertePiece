@@ -33,7 +33,7 @@ class DeclarationAdapter(
         val item = declarations[position]
 
         // 1. Textes
-        holder.tvDate.text = item.incidentDate ?: ""
+        holder.tvDate.text = dateAffichee(item.incidentDate)
         holder.tvLocation.text = item.incidentLocation ?: "Lieu non précisé"
 
         // 2. Nom du document
