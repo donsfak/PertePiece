@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { MOTIF_MAX } from './statuts'
 
 // Demande le motif d'un rejet. `onRejeter` renvoie un message d'erreur, ou null si le rejet est
@@ -9,7 +9,8 @@ export default function RejetDialog({ description, onRejeter, onFermer }) {
   const [erreur, setErreur] = useState(null)
   const [envoi, setEnvoi] = useState(false)
 
-  useEffect(() => {
+  // useLayoutEffect : fermée avant de quitter la page, la fenêtre rend le focus au bouton d'origine
+  useLayoutEffect(() => {
     const element = dialog.current
     element.showModal()
     return () => element.close()

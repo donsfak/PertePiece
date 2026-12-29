@@ -9,8 +9,10 @@ const ACTIONS = {
 }
 const REPRENDRE = { ...ACTIONS.EN_TRAITEMENT, titre: 'Reprendre le traitement', Icone: RotateCcw }
 
+const AVEC_TEXTE = 'flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-600 font-medium text-sm text-gray-600 dark:text-gray-300'
+
 // Un bouton par changement de statut possible depuis le statut actuel
-export default function ActionsStatut({ statut, desactive, onChoisir }) {
+export default function ActionsStatut({ statut, desactive, onChoisir, avecTexte = false }) {
   return statutDe(statut).suivants.map(suivant => {
     const reprise = suivant === 'EN_TRAITEMENT' && statut !== 'EN_ATTENTE'
     const { titre, Icone, couleurs } = reprise ? REPRENDRE : ACTIONS[suivant]
@@ -19,10 +21,11 @@ export default function ActionsStatut({ statut, desactive, onChoisir }) {
         key={suivant}
         onClick={() => onChoisir(suivant)}
         disabled={desactive}
-        className={`p-2 rounded-lg text-gray-400 transition-colors disabled:opacity-50 ${couleurs}`}
-        title={titre}
+        className={`transition-colors disabled:opacity-50 ${avecTexte ? AVEC_TEXTE : 'p-2 rounded-lg text-gray-400'} ${couleurs}`}
+        title={avecTexte ? undefined : titre}
       >
         <Icone className="w-5 h-5" />
+        {avecTexte && titre}
       </button>
     )
   })
