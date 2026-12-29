@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useEffectEvent, useState, useMemo, useRef } from 'react'
 import { supabase } from './supabaseClient'
 import { accesSuivant, seDeconnecter, verifierAcces } from './acces'
+import { PERIODE_RELECTURE_MS, avecDelai, creerOrdre, photosADemander } from './liste'
 import { demanderLiens, supprimerCompte, supprimerDeclaration } from './photos'
 import { changerStatutEtPhoto, statutDe } from './statuts'
 import ActionsStatut from './ActionsStatut'
@@ -313,6 +314,9 @@ function App() {
   const [declarations, setDeclarations] = useState([])
   const [liensPhotos, setLiensPhotos] = useState({})
   const [loading, setLoading] = useState(true)
+  const [listError, setListError] = useState(false)
+  const [readOrder] = useState(creerOrdre)
+  const refreshFailed = useRef(false)
   const [changingStatusId, setChangingStatusId] = useState(null)
   const [declarationToReject, setDeclarationToReject] = useState(null)
   const [openDeclarationId, setOpenDeclarationId] = useState(null)
@@ -422,11 +426,12 @@ function App() {
       if (!session) {
         setAccess(null) // The next sign-in must be checked from scratch
         setOpenDeclarationId(null)
+        readOrder.perimer()
       }
     })
 
     return () => subscription.unsubscribe()
-  }, [])
+  }, [readOrder])
 
   // Read the role of the signed-in account, again each time its session is renewed
   useEffect(() => {
@@ -529,47 +534,91 @@ function App() {
     })
   }
 
-  // Temporary links to private photos: the list stays usable without them
-  const chargerLiensPhotos = async (liste) => {
+  const demanderLienPhoto = async (chemin) => (await demanderLiens(supabase, [chemin]))[chemin]
+
+  const readDeclarations = async () => {
+    const { data, error } = await avecDelai(supabase
+      .from('declarations')
+      .select(`
+        *,
+        profiles:user_id ( full_name )
+      `)
+      .order('incident_date', { ascending: false }))
+
+    if (error) throw error
+    return data || []
+  }
+
+  // Temporary links to private photos: the list stays usable without them.
+  // Returns null if they could not be read.
+  const readPhotoLinks = async (paths) => {
     try {
-      return await demanderLiens(supabase, liste.map(d => d.image_url))
+      return await avecDelai(demanderLiens(supabase, paths))
     } catch (error) {
       console.error('Erreur chargement photos:', error.message)
-      showToast('Les photos n\'ont pas pu être chargées', 'error')
-      return {}
+      return null
     }
   }
 
-  const demanderLienPhoto = async (chemin) => (await demanderLiens(supabase, [chemin]))[chemin]
+  const showList = (list) => {
+    setDeclarations(list)
+    setListError(false)
+    refreshFailed.current = false
+  }
 
   // Fetch declarations
   const fetchDeclarations = async () => {
+    const read = readOrder.commencer()
     try {
       setLoading(true)
-      const { data, error } = await supabase
-        .from('declarations')
-        .select(`
-          *,
-          profiles:user_id ( full_name )
-        `)
-        .order('incident_date', { ascending: false })
-
-      if (error) throw error
-      setLiensPhotos(await chargerLiensPhotos(data || []))
-      setDeclarations(data || [])
+      const list = await readDeclarations()
+      const links = await readPhotoLinks(list.map(d => d.image_url))
+      if (!readOrder.accepter(read)) return
+      if (!links) showToast('Les photos n\'ont pas pu être chargées', 'error')
+      setLiensPhotos(links ?? {})
+      showList(list)
     } catch (error) {
       console.error('Erreur de chargement:', error.message)
+      if (readOrder.estDepassee(read)) return
+      setListError(true)
       showToast('Erreur de chargement des données', 'error')
     } finally {
       setLoading(false)
     }
   }
 
+  // Background refresh: no loading screen, and photos already shown keep their link
+  const refreshDeclarations = useEffectEvent(async () => {
+    if (loading || document.hidden) return // Coming back to the tab already reloads the list
+    const read = readOrder.commencer()
+    try {
+      const list = await readDeclarations()
+      const paths = photosADemander(list, liensPhotos)
+      const links = await readPhotoLinks(paths)
+      if (!readOrder.accepter(read)) return
+      // Without a new link the old one is dropped: the next refresh asks for it again
+      setLiensPhotos(previous => ({ ...previous, ...Object.fromEntries(paths.map(p => [p, links?.[p]])) }))
+      showList(list)
+    } catch (error) {
+      console.error('Erreur d\'actualisation:', error.message)
+      if (readOrder.estDepassee(read)) return
+      // Once per outage, not every minute
+      if (!refreshFailed.current) showToast('La liste n\'a pas pu être actualisée. Nouvel essai dans une minute.', 'error')
+      refreshFailed.current = true
+    }
+  })
+
   useEffect(() => {
     if (session && isAdmin) {
       fetchDeclarations()
     }
   }, [session, isAdmin])
+
+  useEffect(() => {
+    if (!isAdmin) return
+    const timer = setInterval(() => refreshDeclarations(), PERIODE_RELECTURE_MS)
+    return () => clearInterval(timer)
+  }, [isAdmin])
 
   // Helper function for document names
   const getDocName = (id) => {
@@ -631,6 +680,9 @@ function App() {
       .map(([name, count]) => ({ name, count, percentage: Math.round((count / declarations.length) * 100) }))
   }, [declarations])
 
+  // An empty list after a failed load does not mean that there is no declaration
+  const listUnavailable = listError && declarations.length === 0
+
   // Filter declarations
   const filteredDeclarations = declarations.filter(item => {
     const query = searchQuery.toLowerCase()
@@ -649,7 +701,8 @@ function App() {
     if (!window.confirm('Êtes-vous sûr de vouloir supprimer cette déclaration ? Cette action est irréversible.')) return
     try {
       await supprimerDeclaration(supabase, id)
-      setDeclarations(declarations.filter(d => d.id !== id))
+      readOrder.perimer()
+      setDeclarations(previous => previous.filter(d => d.id !== id))
       showToast('Déclaration supprimée avec succès', 'success')
     } catch (error) {
       showToast('Erreur lors de la suppression: ' + error.message, 'error')
@@ -661,6 +714,7 @@ function App() {
     setChangingStatusId(item.id)
     try {
       const { ligne, liens, photoIllisible } = await changerStatutEtPhoto(supabase, item, status, reason)
+      readOrder.perimer()
       setLiensPhotos(previous => ({ ...previous, ...liens }))
       setDeclarations(previous => previous.map(d => d.id === item.id ? { ...d, ...ligne } : d))
       const message = `Nouveau statut : ${statutDe(ligne.status).libelle}`
@@ -700,7 +754,8 @@ function App() {
     if (!window.confirm('⚠️ ATTENTION : Voulez-vous supprimer DÉFINITIVEMENT cet utilisateur ?')) return
     try {
       await supprimerCompte(supabase, userId)
-      setDeclarations(declarations.filter(d => d.user_id !== userId))
+      readOrder.perimer()
+      setDeclarations(previous => previous.filter(d => d.user_id !== userId))
       showToast('Utilisateur et toutes ses données supprimés avec succès', 'success')
     } catch (error) {
       showToast('Erreur lors de la suppression: ' + error.message, 'error')
@@ -992,11 +1047,15 @@ function App() {
               <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <FileSearch className="w-10 h-10 text-gray-400" />
               </div>
-              <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Aucune déclaration</h4>
+              <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                {listUnavailable ? 'Liste indisponible' : 'Aucune déclaration'}
+              </h4>
               <p className="text-gray-500 dark:text-gray-400 max-w-sm">
-                {searchQuery 
-                  ? "Aucun résultat ne correspond à votre recherche." 
-                  : "Il n'y a pas encore de déclarations enregistrées."}
+                {listUnavailable
+                  ? "Les déclarations n'ont pas pu être chargées. Vérifiez votre connexion puis actualisez."
+                  : searchQuery
+                    ? "Aucun résultat ne correspond à votre recherche."
+                    : "Il n'y a pas encore de déclarations enregistrées."}
               </p>
             </div>
           </div>
