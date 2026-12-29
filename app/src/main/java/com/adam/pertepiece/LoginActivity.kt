@@ -8,8 +8,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import io.github.jan.supabase.gotrue.auth
-import io.github.jan.supabase.gotrue.providers.builtin.Email
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
@@ -40,10 +39,7 @@ class LoginActivity : AppCompatActivity() {
             if (email.isNotBlank() && pwd.isNotBlank()) {
                 lifecycleScope.launch {
                     try {
-                        SupabaseClient.client.auth.signInWith(Email) {
-                            this.email = email
-                            this.password = pwd
-                        }
+                        SupabaseClient.comptes.connecter(email, pwd)
 
                         if (cbRemember.isChecked) {
                             prefs.edit().putString("saved_email", email).apply()
@@ -54,8 +50,12 @@ class LoginActivity : AppCompatActivity() {
                         Toast.makeText(this@LoginActivity, "Connexion réussie !", Toast.LENGTH_SHORT).show()
                         startActivity(Intent(this@LoginActivity, MainActivity::class.java))
                         finish()
+                    } catch (e: CancellationException) {
+                        throw e // Écran quitté : rien à afficher
                     } catch (e: Exception) {
-                        Toast.makeText(this@LoginActivity, "Erreur: ${e.message}", Toast.LENGTH_SHORT).show()
+                        val message = messagePour(e, "Connexion impossible. Vérifiez votre connexion internet puis réessayez.")
+                        Toast.makeText(this@LoginActivity, message, Toast.LENGTH_LONG).show()
+                        journaliser("Connexion", e)
                     }
                 }
             } else {
@@ -97,15 +97,19 @@ class LoginActivity : AppCompatActivity() {
     private fun sendResetEmail(email: String) {
         lifecycleScope.launch {
             try {
-                // CORRECTION : On passe redirectUrl directement en paramètre, pas entre accolades
-                SupabaseClient.client.auth.resetPasswordForEmail(
-                    email = email,
-                    redirectUrl = "pertepiece://login-callback"
-                )
+                SupabaseClient.comptes.demanderReinitialisation(email)
 
-                Toast.makeText(this@LoginActivity, "Email envoyé ! Vérifiez vos spams.", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this@LoginActivity,
+                    "Si cet email a un compte, un lien lui est envoyé. Vérifiez vos spams.",
+                    Toast.LENGTH_LONG
+                ).show()
+            } catch (e: CancellationException) {
+                throw e // Écran quitté : rien à afficher
             } catch (e: Exception) {
-                Toast.makeText(this@LoginActivity, "Erreur: ${e.message}", Toast.LENGTH_SHORT).show()
+                val message = messagePour(e, "Envoi impossible. Vérifiez votre connexion puis réessayez.")
+                Toast.makeText(this@LoginActivity, message, Toast.LENGTH_LONG).show()
+                journaliser("Demande de réinitialisation", e)
             }
         }
     }

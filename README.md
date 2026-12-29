@@ -38,7 +38,8 @@ Le dashboard (`pertepiece-admin/`) n'accepte que les comptes `ADMIN` et ne crée
 
 | Fichier | Rôle |
 |---|---|
-| `LoginActivity`, `SignUpActivity`, `ForgotPasswordActivity`, `ResetPasswordActivity` | Comptes |
+| `LoginActivity`, `SignUpActivity`, `ForgotPasswordActivity`, `ResetPasswordActivity` | Écrans du compte |
+| `Comptes` | Connexion, inscription, mot de passe et déconnexion |
 | `MainActivity`, `DeclarationAdapter` | Liste des déclarations |
 | `DeclarationFormActivity`, `DocumentType` | Nouvelle déclaration |
 | `PreparationPhoto`, `PhotosDeclarations`, `LienPhotoInterceptor` | Préparation, envoi et affichage des photos |
