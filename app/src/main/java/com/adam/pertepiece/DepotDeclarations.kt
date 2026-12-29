@@ -18,7 +18,10 @@ class DepotDeclarations(
     private val photos: PhotosDeclarations
 ) {
     @Serializable
-    private data class LignePhoto(@SerialName("image_url") val imageUrl: String? = null)
+    private data class LignePhoto(
+        @SerialName("image_url") val imageUrl: String? = null,
+        val status: String? = null
+    )
 
     /**
      * Crée la déclaration, ou la modifie si elle a un id. Sans [nouvellePhoto], la photo ne change pas.
@@ -57,7 +60,13 @@ class DepotDeclarations(
     /** Efface la photo d'abord : si cela échoue, la déclaration est gardée. */
     suspend fun supprimer(id: String) = withContext(NonCancellable) {
         try {
-            lirePhoto(id)?.let { photos.effacer(it.chemin) }
+            val ligne = lireLigne(id)
+            if (ligne != null && !StatutDeclaration.depuis(ligne.status).supprimable) {
+                throw ErreurUtilisateur("Cette déclaration est traitée et ne peut plus être supprimée.")
+            }
+            ligne?.photo?.let { photos.effacer(it.chemin) }
+        } catch (e: ErreurUtilisateur) {
+            throw e
         } catch (e: Exception) {
             throw ErreurUtilisateur(
                 "Photo non effacée, déclaration conservée. Réessayez plus tard.", e
@@ -68,6 +77,18 @@ class DepotDeclarations(
         if (lireLigne(id) != null) {
             throw ErreurUtilisateur("La déclaration n'a pas pu être supprimée. Réessayez plus tard.")
         }
+    }
+
+    /** Définitif : la base refuse ensuite tout autre changement. */
+    suspend fun marquerRetrouvee(id: String) = withContext(NonCancellable) {
+        val modifiees = client.from("declarations").update(
+            { set("status", StatutDeclaration.RETROUVE.name) }
+        ) {
+            select(Columns.list("image_url", "status"))
+            filter { eq("id", id) }
+        }.decodeList<LignePhoto>()
+        // Un refus des règles RLS ne lève pas d'erreur : aucune ligne n'est renvoyée.
+        if (modifiees.isEmpty()) throw ErreurUtilisateur("Cette déclaration n'existe plus.")
     }
 
     private suspend fun ecrire(declaration: Declaration, chemin: String?) {
@@ -130,9 +151,11 @@ class DepotDeclarations(
     }
 
     // Relue sur le serveur : la copie affichée peut dater d'avant un remplacement de photo.
-    private suspend fun lirePhoto(id: String) = lireLigne(id)?.let { Declaration(imageUrl = it.imageUrl).photo }
+    private suspend fun lirePhoto(id: String) = lireLigne(id)?.photo
+
+    private val LignePhoto.photo get() = Declaration(imageUrl = imageUrl).photo
 
     private suspend fun lireLigne(id: String): LignePhoto? = client.from("declarations")
-        .select(Columns.list("image_url")) { filter { eq("id", id) } }
+        .select(Columns.list("image_url", "status")) { filter { eq("id", id) } }
         .decodeList<LignePhoto>().firstOrNull()
 }

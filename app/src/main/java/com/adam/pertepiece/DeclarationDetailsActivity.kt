@@ -1,7 +1,6 @@
 package com.adam.pertepiece
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View // Indispensable pour .visibility = View.GONE
 import android.widget.Button
@@ -11,9 +10,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import coil.load // Indispensable pour charger l'image
-import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -22,8 +23,6 @@ import kotlinx.serialization.json.Json
 class DeclarationDetailsActivity : AppCompatActivity() {
 
     private lateinit var declarationId: String
-    private lateinit var btnMarkFound: Button
-    private lateinit var tvStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,7 +42,6 @@ class DeclarationDetailsActivity : AppCompatActivity() {
         // 2. Init Views
         val ivDetailImage = findViewById<ImageView>(R.id.ivDetailImage)
         val tvDocType = findViewById<TextView>(R.id.tvDocType)
-        val tvStatus = findViewById<TextView>(R.id.tvStatus)
         val tvDate = findViewById<TextView>(R.id.tvDate)
         val tvLocation = findViewById<TextView>(R.id.tvLocation)
         val tvDescription = findViewById<TextView>(R.id.tvDescription)
@@ -59,7 +57,7 @@ class DeclarationDetailsActivity : AppCompatActivity() {
         tvLocation.text = declaration.incidentLocation
         tvDescription.text = declaration.description
 
-        updateStatusView(declaration.status ?: "EN_ATTENTE")
+        afficherStatut(declaration.statut, declaration.motifRejet)
 
         // --- GESTION IMAGE ---
         val photo = declaration.photo
@@ -87,7 +85,12 @@ class DeclarationDetailsActivity : AppCompatActivity() {
         }
 
         btnMarkFound.setOnClickListener {
-            updateDeclarationStatus("RETROUVE")
+            AlertDialog.Builder(this)
+                .setTitle("Pièce retrouvée ?")
+                .setMessage("C'est définitif : la déclaration sera close et ne pourra plus être modifiée.")
+                .setPositiveButton("OUI") { _, _ -> marquerRetrouvee() }
+                .setNegativeButton("NON", null)
+                .show()
         }
 
         btnDelete.setOnClickListener {
@@ -103,38 +106,20 @@ class DeclarationDetailsActivity : AppCompatActivity() {
         }
     } // <--- N'oublie pas cette accolade fermante pour finir la méthode !
 
-    private fun updateStatusView(status: String) {
+    /** Affiche le statut, le motif d'un rejet, et seulement les actions encore permises. */
+    private fun afficherStatut(statut: StatutDeclaration, motif: String?) {
         val tvStatus = findViewById<TextView>(R.id.tvStatus)
-        // On récupère la carte qu'on vient de nommer dans le XML
-        val cvStatusBadge = findViewById<androidx.cardview.widget.CardView>(R.id.cvStatusBadge)
+        tvStatus.text = statut.libelle
+        tvStatus.setTextColor(ContextCompat.getColor(this, statut.couleurTexte))
+        findViewById<CardView>(R.id.cvStatusBadge)
+            .setCardBackgroundColor(ContextCompat.getColor(this, statut.couleurFond))
 
-        tvStatus.text = status
+        findViewById<View>(R.id.blocMotif).isVisible = motif != null
+        findViewById<TextView>(R.id.tvMotif).text = motif
 
-        when (status) {
-            "EN_ATTENTE" -> {
-                // Orange Foncé sur Orange très clair
-                tvStatus.setTextColor(Color.parseColor("#E65100"))
-                cvStatusBadge.setCardBackgroundColor(Color.parseColor("#FFF3E0"))
-            }
-            "RETROUVE", "TROUVE", "VALIDE" -> {
-                // Vert Foncé sur Vert très clair
-                tvStatus.setTextColor(Color.parseColor("#1B5E20"))
-                cvStatusBadge.setCardBackgroundColor(Color.parseColor("#E8F5E9"))
-
-                // On cache le bouton "Marquer comme retrouvé" car c'est déjà fait
-                findViewById<Button>(R.id.btnMarkFound).visibility = View.GONE
-            }
-            "REJETE" -> {
-                // Rouge Foncé sur Rouge très clair
-                tvStatus.setTextColor(Color.parseColor("#B71C1C"))
-                cvStatusBadge.setCardBackgroundColor(Color.parseColor("#FFEBEE"))
-            }
-            else -> {
-                // Gris par défaut
-                tvStatus.setTextColor(Color.DKGRAY)
-                cvStatusBadge.setCardBackgroundColor(Color.parseColor("#F5F5F5"))
-            }
-        }
+        findViewById<View>(R.id.btnEdit).isVisible = statut.modifiable
+        findViewById<View>(R.id.btnMarkFound).isVisible = statut != StatutDeclaration.RETROUVE
+        findViewById<View>(R.id.btnDelete).isVisible = statut.supprimable
     }
 
     private fun getDocName(id: Long): String {
@@ -147,25 +132,21 @@ class DeclarationDetailsActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateDeclarationStatus(newStatus: String) {
+    private fun marquerRetrouvee() {
+        val btnMarkFound = findViewById<Button>(R.id.btnMarkFound)
+        btnMarkFound.isEnabled = false // Évite un double envoi
         lifecycleScope.launch {
             try {
-                SupabaseClient.client.from("declarations").update(
-                    {
-                        set("status", newStatus)
-                    }
-                ) {
-                    filter {
-                        eq("id", declarationId)
-                    }
-                }
-
-                Toast.makeText(this@DeclarationDetailsActivity, "Statut mis à jour !", Toast.LENGTH_SHORT).show()
-                updateStatusView(newStatus)
-                // Optionally finish() if we want to return to list immediately
+                SupabaseClient.declarations.marquerRetrouvee(declarationId)
+                Toast.makeText(this@DeclarationDetailsActivity, "Déclaration marquée comme retrouvée", Toast.LENGTH_SHORT).show()
+                afficherStatut(StatutDeclaration.RETROUVE, motif = null)
+            } catch (e: CancellationException) {
+                throw e // Écran quitté : rien à afficher
             } catch (e: Exception) {
-                Toast.makeText(this@DeclarationDetailsActivity, "Erreur: ${e.message}", Toast.LENGTH_SHORT).show()
-                e.printStackTrace()
+                val message = messagePour(e, "Mise à jour impossible. Vérifiez votre connexion puis réessayez.")
+                Toast.makeText(this@DeclarationDetailsActivity, message, Toast.LENGTH_LONG).show()
+                journaliser("Déclaration marquée comme retrouvée", e)
+                btnMarkFound.isEnabled = true
             }
         }
     }

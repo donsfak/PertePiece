@@ -64,14 +64,16 @@
          STATUS BADGE COLORS
          Clear visual feedback for declaration states
          ───────────────────────────────────────────────────────────────── -->
-    <color name="status_pending">#F59E0B</color>
+    <color name="status_pending">#92400E</color>
     <color name="status_pending_background">#FEF3C7</color>
-    <color name="status_found">#10B981</color>
+    <color name="status_found">#065F46</color>
     <color name="status_found_background">#D1FAE5</color>
-    <color name="status_lost">#EF4444</color>
-    <color name="status_lost_background">#FEE2E2</color>
-    <color name="status_processing">#3B82F6</color>
+    <color name="status_rejected">#991B1B</color>
+    <color name="status_rejected_background">#FEE2E2</color>
+    <color name="status_processing">#1E40AF</color>
     <color name="status_processing_background">#DBEAFE</color>
+    <color name="status_unknown">#334155</color>
+    <color name="status_unknown_background">#F1F5F9</color>
 
     <!-- ─────────────────────────────────────────────────────────────────
          UTILITY COLORS
