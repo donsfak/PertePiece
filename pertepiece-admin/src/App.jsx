@@ -1,6 +1,6 @@
-import { useEffect, useState, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useState, useMemo, useRef } from 'react'
 import { supabase } from './supabaseClient'
-import { accesSuivant, verifierAcces } from './acces'
+import { accesSuivant, seDeconnecter, verifierAcces } from './acces'
 import { demanderLiens, supprimerCompte, supprimerDeclaration } from './photos'
 import PhotoPreuve from './PhotoPreuve'
 import { jsPDF } from 'jspdf'
@@ -445,8 +445,11 @@ function App() {
 
   // Show toast helper
   const showToast = (message, type = 'success') => {
-    setToast({ show: true, message, type })
+    setToast(previous => ({ id: (previous.id ?? 0) + 1, show: true, message, type }))
   }
+
+  // Stable, so that the clock's re-render every second does not restart the 5 s timer
+  const closeToast = useCallback(() => setToast(previous => ({ ...previous, show: false })), [])
 
   // Login handler
   const handleLogin = async (email, password) => {
@@ -486,16 +489,14 @@ function App() {
   const handleLogout = async () => {
     if (!window.confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) return
     
-    try {
-      await supabase.auth.signOut()
-      setSession(null)
-      setAccess(null)
-      setShowAvatarMenu(false)
-      showToast('Déconnexion réussie', 'success')
-    } catch (error) {
-      console.error('Erreur de déconnexion:', error)
-      showToast('Erreur lors de la déconnexion', 'error')
+    if (!await seDeconnecter(supabase)) {
+      showToast('Déconnexion impossible : votre session est encore ouverte. Vérifiez votre connexion puis réessayez.', 'error')
+      return
     }
+    setSession(null)
+    setAccess(null)
+    setShowAvatarMenu(false)
+    showToast('Déconnexion réussie', 'success')
   }
 
   // Format date simple
@@ -811,21 +812,38 @@ function App() {
     )
   }
 
+  const toastMessage = toast.show && (
+    <Toast 
+      key={toast.id}
+      message={toast.message} 
+      type={toast.type} 
+      onClose={closeToast} 
+    />
+  )
+
   if (!session) {
-    return <LoginPage onLogin={handleLogin} isLoading={authLoading} />
+    return (
+      <>
+        {toastMessage}
+        <LoginPage onLogin={handleLogin} isLoading={authLoading} />
+      </>
+    )
   }
 
   if (!isAdmin) {
     return (
-      <AccessDenied
-        email={session.user.email}
-        unreadable={currentAccess === 'erreur'}
-        onRetry={() => {
-          setAccess(null) // Shows the loading screen, even if the answer is the same
-          setAccessAttempt(n => n + 1)
-        }}
-        onLogout={handleLogout}
-      />
+      <>
+        {toast.type === 'error' && toastMessage /* No « Connexion réussie » next to a refusal */}
+        <AccessDenied
+          email={session.user.email}
+          unreadable={currentAccess === 'erreur'}
+          onRetry={() => {
+            setAccess(null) // Shows the loading screen, even if the answer is the same
+            setAccessAttempt(n => n + 1)
+          }}
+          onLogout={handleLogout}
+        />
+      </>
     )
   }
 
@@ -1448,13 +1466,7 @@ function App() {
 
   return (
     <div className="flex min-h-screen bg-background">
-      {toast.show && (
-        <Toast 
-          message={toast.message} 
-          type={toast.type} 
-          onClose={() => setToast({ ...toast, show: false })} 
-        />
-      )}
+      {toastMessage}
 
       <aside className="fixed left-0 top-0 h-full w-72 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 flex flex-col z-50">
         <div className="p-6 border-b border-gray-100 dark:border-gray-800">
