@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, useMemo, useRef } from 'react'
 import { supabase } from './supabaseClient'
 import { accesSuivant, seDeconnecter, verifierAcces } from './acces'
 import { demanderLiens, supprimerCompte, supprimerDeclaration } from './photos'
-import { changerStatut, statutDe } from './statuts'
+import { changerStatutEtPhoto, statutDe } from './statuts'
 import ActionsStatut from './ActionsStatut'
 import PhotoPreuve from './PhotoPreuve'
 import RejetDialog from './RejetDialog'
@@ -643,14 +643,12 @@ function App() {
   const saveStatus = async (item, status, reason) => {
     setChangingStatusId(item.id)
     try {
-      const saved = await changerStatut(supabase, item, status, reason)
-      // The citizen may have replaced the photo since the list was loaded
-      if (saved.image_url !== item.image_url) {
-        const links = await chargerLiensPhotos([saved])
-        setLiensPhotos(previous => ({ ...previous, ...links }))
-      }
-      setDeclarations(previous => previous.map(d => d.id === item.id ? { ...d, ...saved } : d))
-      showToast(`Nouveau statut : ${statutDe(saved.status).libelle}`, 'success')
+      const { ligne, liens, photoIllisible } = await changerStatutEtPhoto(supabase, item, status, reason)
+      setLiensPhotos(previous => ({ ...previous, ...liens }))
+      setDeclarations(previous => previous.map(d => d.id === item.id ? { ...d, ...ligne } : d))
+      const message = `Nouveau statut : ${statutDe(ligne.status).libelle}`
+      if (photoIllisible) showToast(`${message}. La photo n'a pas pu être chargée, actualisez la liste.`, 'error')
+      else showToast(message, 'success')
       return null
     } catch (error) {
       console.error('Erreur de changement de statut:', error.message)

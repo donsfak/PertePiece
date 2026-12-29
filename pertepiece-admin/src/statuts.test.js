@@ -1,7 +1,7 @@
 import { beforeEach, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createClient } from '@supabase/supabase-js'
-import { changerStatut, statutDe } from './statuts.js'
+import { changerStatut, changerStatutEtPhoto, statutDe } from './statuts.js'
 
 // Le vrai client Supabase, face à un faux serveur qui garde une seule déclaration
 let ligne, envois, client
@@ -94,4 +94,73 @@ test('un refus de la base remonte avec son message', async () => {
   })
 
   await assert.rejects(changerStatut(refus, ligne, 'VALIDEE'), { message: 'Changement refusé' })
+})
+
+// Même déclaration, avec une photo : `photo` dit ce que répond le stockage
+const CHEMIN = '11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.jpg'
+const NOUVEAU_CHEMIN = CHEMIN.replaceAll('a', 'b')
+
+function clientAvecPhoto(photo, cheminEnBase = CHEMIN) {
+  const appels = []
+  const avecPhoto = createClient('https://exemple.invalid', 'cle-anonyme', {
+    global: {
+      fetch: async (adresse, { method, body }) => {
+        const recu = JSON.parse(body)
+        if (!new URL(adresse).pathname.includes('/object/sign/')) {
+          appels.push(method)
+          return json([{ ...recu, id: 'd1', image_url: cheminEnBase }])
+        }
+        appels.push(...recu.paths)
+        if (photo === 'refus') return json({ message: 'refus' }, 500)
+        return json(recu.paths.map(path => ({
+          path, signedURL: photo === 'absente' ? null : `/object/sign/declarations/${path}?token=neuf`, error: null
+        })))
+      }
+    },
+    auth: { persistSession: false, autoRefreshToken: false }
+  })
+  return { client: avecPhoto, appels }
+}
+
+test('la mise en traitement redemande le lien, même si le chemin n\'a pas changé', async () => {
+  for (const status of ['EN_ATTENTE', 'VALIDEE', 'REJETEE']) {
+    const { client, appels } = clientAvecPhoto('presente')
+
+    const { ligne, liens } = await changerStatutEtPhoto(client, { id: 'd1', status, image_url: CHEMIN }, 'EN_TRAITEMENT')
+
+    assert.equal(ligne.status, 'EN_TRAITEMENT')
+    assert.match(liens[CHEMIN], /token=neuf$/)
+    assert.deepEqual(appels, ['PATCH', CHEMIN]) // Après le changement : la photo est alors figée
+  }
+})
+
+test('une photo effacée ou illisible retire l\'ancien lien au lieu de le laisser affiché', async (t) => {
+  t.mock.method(console, 'error', () => {})
+  for (const [photo, photoIllisible] of [['absente', false], ['refus', true]]) {
+    const { client } = clientAvecPhoto(photo)
+
+    const resultat = await changerStatutEtPhoto(client, { id: 'd1', status: 'EN_ATTENTE', image_url: CHEMIN }, 'EN_TRAITEMENT')
+
+    assert.equal(resultat.ligne.status, 'EN_TRAITEMENT') // Le statut, lui, est bien enregistré
+    assert.deepEqual({ ancien: 'x', [CHEMIN]: 'vieux', ...resultat.liens }, { ancien: 'x', [CHEMIN]: undefined })
+    assert.equal(resultat.photoIllisible, photoIllisible)
+  }
+})
+
+test('les autres changements ne redemandent un lien que si la photo a changé', async () => {
+  const depart = { id: 'd1', status: 'EN_TRAITEMENT', image_url: CHEMIN }
+
+  const meme = clientAvecPhoto('presente')
+  assert.deepEqual((await changerStatutEtPhoto(meme.client, depart, 'VALIDEE')).liens, {})
+  assert.deepEqual(meme.appels, ['PATCH'])
+
+  const autre = clientAvecPhoto('presente', NOUVEAU_CHEMIN)
+  assert.match((await changerStatutEtPhoto(autre.client, depart, 'RETROUVE')).liens[NOUVEAU_CHEMIN], /token=neuf$/)
+})
+
+test('sans photo, la mise en traitement ne demande aucun lien', async () => {
+  const { client, appels } = clientAvecPhoto('presente', null)
+
+  assert.deepEqual((await changerStatutEtPhoto(client, { id: 'd1', status: 'EN_ATTENTE', image_url: null }, 'EN_TRAITEMENT')).liens, {})
+  assert.deepEqual(appels, ['PATCH'])
 })
