@@ -15,6 +15,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import io.github.jan.supabase.gotrue.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -148,9 +149,12 @@ class MainActivity : AppCompatActivity() {
                     recyclerView.visibility = View.VISIBLE
                 }
 
+            } catch (e: CancellationException) {
+                throw e // Écran quitté : rien à afficher
             } catch (e: Exception) {
-                Toast.makeText(this@MainActivity, "Erreur chargement: ${e.message}", Toast.LENGTH_LONG).show()
-                e.printStackTrace()
+                val message = messagePour(e, "Chargement impossible. Vérifiez votre connexion puis réessayez.")
+                Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+                journaliser("Chargement des déclarations", e)
             }
         }
     }

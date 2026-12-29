@@ -3,6 +3,7 @@ package com.adam.pertepiece
 import android.os.SystemClock
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.gotrue.Auth // <-- C'est ici que ça change !
+import io.github.jan.supabase.logging.LogLevel
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.storage.Storage
 
@@ -15,10 +16,14 @@ object SupabaseClient {
         supabaseUrl = SUPABASE_URL,
         supabaseKey = SUPABASE_KEY
     ) {
+        // Les erreurs que la bibliothèque note elle-même contiennent l'URL et les en-têtes de la requête
+        defaultLogLevel = LogLevel.NONE
         install(Postgrest)
         install(Auth)
         install(Storage)
     }
 
     val declarations = DepotDeclarations(client, PhotosDeclarations(client, SystemClock::elapsedRealtime))
+
+    val comptes = Comptes(client)
 }

@@ -50,17 +50,14 @@ class ProfileActivity : AppCompatActivity() {
 
         // 4. Action : Déconnexion
         btnLogout.setOnClickListener {
+            btnLogout.isEnabled = false // Hors ligne, la réponse peut prendre plusieurs secondes
             lifecycleScope.launch {
-                try {
-                    SupabaseClient.client.auth.signOut()
-                    // Retour à l'écran de connexion
-                    val intent = Intent(this@ProfileActivity, LoginActivity::class.java)
-                    // On vide la pile d'activités pour empêcher le retour arrière
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    startActivity(intent)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
+                SupabaseClient.comptes.deconnecter()
+                // Retour à l'écran de connexion
+                val intent = Intent(this@ProfileActivity, LoginActivity::class.java)
+                // On vide la pile d'activités pour empêcher le retour arrière
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                startActivity(intent)
             }
         }
     }
