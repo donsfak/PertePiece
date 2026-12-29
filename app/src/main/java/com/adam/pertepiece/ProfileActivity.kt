@@ -1,16 +1,20 @@
 package com.adam.pertepiece
 
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.TextView
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import io.github.jan.supabase.gotrue.auth
+import androidx.lifecycle.withResumed
 import kotlinx.coroutines.launch
 
 class ProfileActivity : AppCompatActivity() {
+
+    private var deconnexionDemandee = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,8 +35,8 @@ class ProfileActivity : AppCompatActivity() {
         }
 
         // 3. Charger les infos de l'utilisateur connecté
-        val user = SupabaseClient.client.auth.currentUserOrNull()
-        if (user != null) {
+        lifecycleScope.launch {
+            val user = SupabaseClient.comptes.utilisateur() ?: return@launch
             tvUserEmail.text = user.email ?: "Email inconnu"
 
             // On essaie de récupérer le nom depuis les métadonnées, sinon on met "Utilisateur"
@@ -49,16 +53,39 @@ class ProfileActivity : AppCompatActivity() {
         }
 
         // 4. Action : Déconnexion
-        btnLogout.setOnClickListener {
-            btnLogout.isEnabled = false // Hors ligne, la réponse peut prendre plusieurs secondes
-            lifecycleScope.launch {
-                SupabaseClient.comptes.deconnecter()
-                // Retour à l'écran de connexion
-                val intent = Intent(this@ProfileActivity, LoginActivity::class.java)
+        btnLogout.setOnClickListener { seDeconnecter() }
+        // Écran recréé pendant une déconnexion (rotation) : la terminer
+        if (savedInstanceState?.getBoolean(DECONNEXION_DEMANDEE) == true) seDeconnecter()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(DECONNEXION_DEMANDEE, deconnexionDemandee)
+    }
+
+    private fun seDeconnecter() {
+        deconnexionDemandee = true
+        // La réponse peut prendre plusieurs secondes : ni second appui, ni retour à la liste
+        findViewById<Button>(R.id.btnLogout).isEnabled = false
+        findViewById<ImageButton>(R.id.btnBack).isEnabled = false
+        onBackPressedDispatcher.addCallback(this) { }
+
+        lifecycleScope.launch {
+            SupabaseClient.comptes.deconnecter()
+            // Android peut refuser d'ouvrir un écran quand l'app est en arrière-plan
+            withResumed {
+                // MainActivity ouvre l'écran de connexion. Même intention que l'icône de l'app :
+                // sinon, l'icône empilerait un second écran sur celui-ci
+                val intent = Intent.makeMainActivity(ComponentName(this@ProfileActivity, MainActivity::class.java))
+                intent.addCategory(Intent.CATEGORY_LAUNCHER)
                 // On vide la pile d'activités pour empêcher le retour arrière
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)
             }
         }
+    }
+
+    private companion object {
+        const val DECONNEXION_DEMANDEE = "deconnexion_demandee"
     }
 }
