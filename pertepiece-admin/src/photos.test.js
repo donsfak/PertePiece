@@ -83,6 +83,26 @@ test('si le nouveau lien est refusé, la photo est abandonnée sans planter', as
   assert.equal(await renouvellement.apresEchec(), null)
 })
 
+test('« Réessayer » redemande toujours un lien, même après un abandon', async (t) => {
+  t.mock.method(console, 'error', () => {})
+  const reponses = [new Error('coupure'), new Error('coupure'), 'lien-2', 'lien-3']
+  let demandes = 0
+  const renouvellement = creerRenouvellement(async () => {
+    const reponse = reponses[demandes++]
+    if (reponse instanceof Error) throw reponse
+    return reponse
+  })
+  assert.equal(await renouvellement.apresEchec(), null)
+  assert.equal(await renouvellement.apresEchec(), null)
+  assert.equal(demandes, 1) // Abandon : plus aucune demande automatique
+
+  assert.equal(await renouvellement.reessayer(), null) // Toujours coupé
+  assert.equal(await renouvellement.reessayer(), 'lien-2')
+  assert.equal(await renouvellement.apresEchec(), null) // Le lien vient d'être demandé : pas de boucle
+  assert.equal(await renouvellement.reessayer(), 'lien-3')
+  assert.equal(demandes, 4)
+})
+
 test('supprimer une déclaration efface aussi sa photo, telle que le serveur la connaît', async () => {
   serveur.photos = new Set([REMPLACEE])
   serveur.declaration = { image_url: REMPLACEE }

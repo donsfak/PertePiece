@@ -26,21 +26,26 @@ export async function demanderLiens(client, chemins) {
 // sinon une photo vraiment absente ferait boucler les demandes.
 export function creerRenouvellement(demanderLien) {
   let dejaRenouvele = false
+  // Renvoie le nouveau lien, ou null si la demande échoue
+  const renouveler = async () => {
+    dejaRenouvele = true
+    try {
+      return (await demanderLien()) ?? null
+    } catch (error) {
+      console.error('Lien de photo refusé:', error.message)
+      return null
+    }
+  }
   return {
     apresSucces() {
       dejaRenouvele = false
     },
     // Renvoie le nouveau lien, ou null s'il faut abandonner
     async apresEchec() {
-      if (dejaRenouvele) return null
-      dejaRenouvele = true
-      try {
-        return (await demanderLien()) ?? null
-      } catch (error) {
-        console.error('Lien de photo refusé:', error.message)
-        return null
-      }
-    }
+      return dejaRenouvele ? null : renouveler()
+    },
+    // Demande explicite (bouton « Réessayer ») : possible même après un abandon
+    reessayer: renouveler
   }
 }
 
