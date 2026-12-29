@@ -55,4 +55,4 @@ Base de données, depuis la racine (Docker requis) :
 - Interface et messages d'erreur en français, compréhensibles par un citoyen.
 - Tout changement visible à l'écran met à jour les captures du README dans la même PR.
 - Une branche et une PR par sujet, avec les skills `verify` et `livrer`. L'utilisateur fusionne lui-même.
-- Aucune mention de Claude dans les commits et les PR.
+- Aucune mention d'un assistant IA dans les commits et les PR.
