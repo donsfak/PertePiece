@@ -4,6 +4,7 @@ import { accesSuivant, seDeconnecter, verifierAcces } from './acces'
 import { demanderLiens, supprimerCompte, supprimerDeclaration } from './photos'
 import { changerStatutEtPhoto, statutDe } from './statuts'
 import ActionsStatut from './ActionsStatut'
+import DetailDeclaration from './DetailDeclaration'
 import PhotoPreuve from './PhotoPreuve'
 import RejetDialog from './RejetDialog'
 import { jsPDF } from 'jspdf'
@@ -314,6 +315,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [changingStatusId, setChangingStatusId] = useState(null)
   const [declarationToReject, setDeclarationToReject] = useState(null)
+  const [openDeclarationId, setOpenDeclarationId] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState('dashboard')
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' })
@@ -417,7 +419,10 @@ function App() {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
-      if (!session) setAccess(null) // The next sign-in must be checked from scratch
+      if (!session) {
+        setAccess(null) // The next sign-in must be checked from scratch
+        setOpenDeclarationId(null)
+      }
     })
 
     return () => subscription.unsubscribe()
@@ -455,6 +460,15 @@ function App() {
 
   // Stable, so that the clock's re-render every second does not restart the 5 s timer
   const closeToast = useCallback(() => setToast(previous => ({ ...previous, show: false })), [])
+
+  // Looked up in the whole list: the search filter must not close the window
+  const openDeclaration = declarations.find(d => d.id === openDeclarationId)
+  if (openDeclarationId && !openDeclaration) {
+    // Gone after a refresh (deleted by the citizen or another admin)
+    setOpenDeclarationId(null)
+    if (declarationToReject?.id === openDeclarationId) setDeclarationToReject(null)
+    showToast('Cette déclaration n\'existe plus : elle a été supprimée entre-temps.', 'error')
+  }
 
   // Login handler
   const handleLogin = async (email, password) => {
@@ -525,6 +539,8 @@ function App() {
       return {}
     }
   }
+
+  const demanderLienPhoto = async (chemin) => (await demanderLiens(supabase, [chemin]))[chemin]
 
   // Fetch declarations
   const fetchDeclarations = async () => {
@@ -1002,18 +1018,23 @@ function App() {
                 {filteredDeclarations.map((item) => (
                   <tr key={item.id}>
                     <td>
-                       <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        id={`ouvrir-${item.id}`}
+                        onClick={() => setOpenDeclarationId(item.id)}
+                        className="flex items-center gap-3 text-left cursor-pointer hover:underline"
+                        aria-haspopup="dialog"
+                        title="Voir la déclaration"
+                      >
                         <PhotoPreuve
                           key={liensPhotos[item.image_url]}
                           lien={liensPhotos[item.image_url]}
-                          demanderLien={async () => (await demanderLiens(supabase, [item.image_url]))[item.image_url]}
+                          demanderLien={() => demanderLienPhoto(item.image_url)}
                         />
-                        <div>
-                          <p className="text-sm font-medium text-gray-900 dark:text-white">
-                            {item.profiles?.full_name || 'Utilisateur inconnu'}
-                          </p>
-                        </div>
-                      </div>
+                        <span className="text-sm font-medium text-gray-900 dark:text-white">
+                          {item.profiles?.full_name || 'Utilisateur inconnu'}
+                        </span>
+                      </button>
                     </td>
                     <td>
                       <span className="font-semibold text-gray-900 dark:text-white">
@@ -1495,7 +1516,25 @@ function App() {
 
   return (
     <div className="flex min-h-screen bg-background">
-      {toastMessage}
+      {!openDeclaration && toastMessage}
+      {openDeclaration && (
+        <DetailDeclaration
+          declaration={openDeclaration}
+          typeDocument={getDocName(openDeclaration.document_type_id)}
+          declarant={openDeclaration.profiles?.full_name || 'Utilisateur inconnu'}
+          formaterDate={formatDateFR}
+          lien={liensPhotos[openDeclaration.image_url]}
+          demanderLien={() => demanderLienPhoto(openDeclaration.image_url)}
+          onNouveauLien={(lien) => setLiensPhotos(previous => ({ ...previous, [openDeclaration.image_url]: lien }))}
+          enCours={changingStatusId === openDeclaration.id}
+          rejetOuvert={declarationToReject !== null}
+          onChoisirStatut={(status) => handleChangeStatus(openDeclaration, status)}
+          onFermer={() => setOpenDeclarationId(null)}
+          idOuverture={`ouvrir-${openDeclaration.id}`}
+        >
+          {toastMessage}
+        </DetailDeclaration>
+      )}
       {declarationToReject && (
         <RejetDialog
           description={`${getDocName(declarationToReject.document_type_id)} de ${declarationToReject.profiles?.full_name || 'Utilisateur inconnu'}, ${declarationToReject.incident_location}`}
