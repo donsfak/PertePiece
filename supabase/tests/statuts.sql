@@ -124,6 +124,28 @@ select test.accepte('une photo liée à aucune déclaration reste effaçable',
   $$ delete from storage.objects where name like '%000000000006.jpg' $$);
 rollback;
 
+-- === Les dates de création viennent de la base ===
+begin;
+set local role authenticated;
+select test.connecter('awa');
+insert into public.declarations
+  (user_id, document_type_id, incident_date, incident_location, created_at, updated_at)
+values ('11111111-1111-4111-8111-111111111111', 1, '2026-01-05', 'Antidatée', '2020-01-01', '2099-01-01');
+insert into public.declarations
+  (user_id, document_type_id, incident_date, incident_location, created_at, updated_at)
+values ('11111111-1111-4111-8111-111111111111', 1, '2026-01-05', 'Sans dates', null, null);
+-- now() ne change pas pendant une transaction
+select test.lignes('la base ignore les dates de création envoyées, fausses ou vides', 2, $$
+  select 1 from public.declarations
+  where incident_location in ('Antidatée', 'Sans dates') and created_at = now() and updated_at = now() $$);
+rollback;
+begin;
+insert into public.declarations (user_id, document_type_id, incident_date, incident_location, created_at)
+values ('11111111-1111-4111-8111-111111111111', 1, '2026-01-05', 'Reprise', '2020-01-01');
+select test.lignes('le SQL Editor garde la date qu''il donne', 1,
+  $$ select 1 from public.declarations where incident_location = 'Reprise' and created_at = '2020-01-01' $$);
+rollback;
+
 -- === Remettre une photo à un emplacement déjà lié à une déclaration ===
 -- Le citoyen a pu effacer le fichier tant que la déclaration était en attente : le chemin reste en base.
 begin;

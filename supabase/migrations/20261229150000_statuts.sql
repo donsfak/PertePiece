@@ -38,6 +38,9 @@ begin
     if new.admin_comment is not null then
       raise exception 'Le motif est réservé à l''administrateur' using errcode = '42501';
     end if;
+    -- L'heure du serveur, quoi qu'envoie l'app : une déclaration ne peut pas être antidatée
+    new.created_at := now();
+    new.updated_at := now();
     return new;
   end if;
 
