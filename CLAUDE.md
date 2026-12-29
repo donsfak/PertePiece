@@ -38,7 +38,11 @@ Base de données, depuis la racine (Docker requis) :
 - Toute nouvelle table a le RLS actif. Un citoyen ne lit que ses propres données ; l'admin est reconnu par `public.is_admin()`.
 - L'inscription donne toujours le rôle `CITOYEN`. Le rôle `ADMIN` se donne en SQL, jamais depuis une interface.
 - Statuts d'une déclaration (type `declaration_status`) : `EN_ATTENTE`, `EN_TRAITEMENT`, `VALIDEE`, `REJETEE`, `RETROUVE`. N'en utilise aucun autre.
-- Le citoyen crée en `EN_ATTENTE` et peut marquer `RETROUVE`. Seul l'admin donne `EN_TRAITEMENT`, `VALIDEE` et `REJETEE`.
+- Le citoyen crée en `EN_ATTENTE` et peut toujours marquer `RETROUVE`. Seul l'admin donne `EN_TRAITEMENT`, `VALIDEE` et `REJETEE`.
+- Changements permis à l'admin : `EN_ATTENTE` → `EN_TRAITEMENT` → `VALIDEE` ou `REJETEE`, retour de ces deux-là à `EN_TRAITEMENT`, et `RETROUVE` depuis tous. `RETROUVE` est définitif, et rien ne revient à `EN_ATTENTE`.
+- Le citoyen modifie le contenu et la photo en `EN_ATTENTE` seulement, et supprime en `EN_ATTENTE` ou `RETROUVE`. L'admin ne modifie que `status` et `admin_comment`.
+- `admin_comment` est le motif du rejet, lu par le citoyen : obligatoire pour `REJETEE`, 500 caractères au plus, modifié seulement avec le statut.
+- Ces règles sont dans le trigger `controler_declaration`. `StatutDeclaration.kt` et `statuts.js` ne font que les refléter : change les trois ensemble, avec `supabase/tests/statuts.sql`.
 - Le bucket `declarations` est privé : enregistre le chemin de la photo et affiche-la avec un lien temporaire, jamais avec `publicUrl`.
 - Une photo est rangée dans `<id du citoyen>/<uuid>.jpg`. Elle est effacée avant sa déclaration, et l'archive n'en garde pas le chemin.
 

@@ -7,8 +7,24 @@ Application **Android (Kotlin)** pour déclarer la perte d'une pièce d'identit�
 - Inscription, connexion, mot de passe oublié et réinitialisation.
 - Formulaire de déclaration par type de document, avec une photo facultative.
 - Photos privées : réduites et débarrassées de leurs métadonnées (dont le GPS) avant l'envoi, visibles seulement par leur auteur et l'admin.
-- Liste des déclarations avec leur statut, et page de détail.
+- Suivi de chaque déclaration : en attente, en traitement, validée, rejetée (avec le motif) ou retrouvé.
+- Une déclaration prise en charge n'est plus modifiable. Marquer sa pièce comme retrouvée reste toujours possible.
+- Dashboard admin : prise en charge, validation, rejet motivé, reprise en cas d'erreur.
 - Profil utilisateur.
+
+Ces règles sont garanties par la base (RLS et trigger), pas seulement par les interfaces, et testées avec un citoyen, un admin et un visiteur.
+
+## Captures
+
+Données fictives.
+
+| Suivi des déclarations | Motif d'un rejet |
+|---|---|
+| <img src="docs/captures/app-liste.png" width="270" alt="Liste des déclarations dans l'app, une par statut"> | <img src="docs/captures/app-rejet.png" width="270" alt="Détail d'une déclaration rejetée, avec le motif écrit par l'administrateur"> |
+
+![Tableau des déclarations dans le dashboard, avec les actions possibles selon le statut](docs/captures/dashboard-declarations.jpg)
+
+![Fenêtre de rejet du dashboard, avec un motif obligatoire](docs/captures/dashboard-rejet.jpg)
 
 ## Lancer le projet
 
@@ -28,5 +44,6 @@ Le dashboard (`pertepiece-admin/`) n'accepte que les comptes `ADMIN` et ne crée
 | `PreparationPhoto`, `PhotosDeclarations`, `LienPhotoInterceptor` | Préparation, envoi et affichage des photos |
 | `DepotDeclarations` | Enregistrement et suppression d'une déclaration avec sa photo |
 | `DeclarationDetailsActivity` | Détail d'une déclaration |
+| `StatutDeclaration` | Libellé, couleurs et actions permises pour chaque statut |
 | `ProfileActivity`, `Profile` | Profil |
 | `SupabaseClient` | Connexion à Supabase |
