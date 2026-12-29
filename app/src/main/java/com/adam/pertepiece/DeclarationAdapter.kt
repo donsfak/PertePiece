@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 
@@ -48,14 +49,11 @@ class DeclarationAdapter(
         holder.tvDocType.text = docName
 
         // 3. Statut
-        val status = item.status ?: "EN_ATTENTE"
-        holder.tvStatus.text = status
-        when (status) {
-            "EN_ATTENTE" -> holder.tvStatus.setTextColor(Color.parseColor("#FF9800"))
-            "RETROUVE", "TROUVE", "VALIDE" -> holder.tvStatus.setTextColor(Color.parseColor("#4CAF50"))
-            "REJETE" -> holder.tvStatus.setTextColor(Color.parseColor("#F44336"))
-            else -> holder.tvStatus.setTextColor(Color.GRAY)
-        }
+        val statut = item.statut
+        holder.tvStatus.text = statut.libelle
+        holder.tvStatus.setTextColor(ContextCompat.getColor(holder.itemView.context, statut.couleurTexte))
+        holder.tvStatus.backgroundTintList =
+            ContextCompat.getColorStateList(holder.itemView.context, statut.couleurFond)
 
         // 4. GESTION DE L'IMAGE (CORRIGÉE) 📸
         val photo = item.photo

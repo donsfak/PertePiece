@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState, useMemo, useRef } from 'react'
 import { supabase } from './supabaseClient'
 import { accesSuivant, seDeconnecter, verifierAcces } from './acces'
 import { demanderLiens, supprimerCompte, supprimerDeclaration } from './photos'
+import { changerStatutEtPhoto, statutDe } from './statuts'
+import ActionsStatut from './ActionsStatut'
 import PhotoPreuve from './PhotoPreuve'
+import RejetDialog from './RejetDialog'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
@@ -33,7 +36,6 @@ import {
   Download,
   Sun,
   Moon,
-  Check,
   ShieldAlert
 } from 'lucide-react'
 
@@ -309,6 +311,8 @@ function App() {
   const [declarations, setDeclarations] = useState([])
   const [liensPhotos, setLiensPhotos] = useState({})
   const [loading, setLoading] = useState(true)
+  const [changingStatusId, setChangingStatusId] = useState(null)
+  const [declarationToReject, setDeclarationToReject] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState('dashboard')
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' })
@@ -635,15 +639,40 @@ function App() {
     }
   }
 
-  const handleMarkAsFound = async (id) => {
+  // Returns an error message, or null once the change is saved
+  const saveStatus = async (item, status, reason) => {
+    setChangingStatusId(item.id)
     try {
-      const { error } = await supabase.from('declarations').update({ status: 'RETROUVE' }).eq('id', id)
-      if (error) throw error
-      setDeclarations(declarations.map(d => d.id === id ? { ...d, status: 'RETROUVE' } : d))
-      showToast('Déclaration marquée comme retrouvée', 'success')
+      const { ligne, liens, photoIllisible } = await changerStatutEtPhoto(supabase, item, status, reason)
+      setLiensPhotos(previous => ({ ...previous, ...liens }))
+      setDeclarations(previous => previous.map(d => d.id === item.id ? { ...d, ...ligne } : d))
+      const message = `Nouveau statut : ${statutDe(ligne.status).libelle}`
+      if (photoIllisible) showToast(`${message}. La photo n'a pas pu être chargée, actualisez la liste.`, 'error')
+      else showToast(message, 'success')
+      return null
     } catch (error) {
-      showToast('Erreur de mise à jour: ' + error.message, 'error')
+      console.error('Erreur de changement de statut:', error.message)
+      return 'Erreur de mise à jour: ' + error.message
+    } finally {
+      setChangingStatusId(null)
     }
+  }
+
+  const handleChangeStatus = async (item, status) => {
+    if (status === 'REJETEE') {
+      setDeclarationToReject(item) // The dialog asks for the reason first
+      return
+    }
+    if (status === 'RETROUVE' &&
+      !window.confirm('Marquer cette déclaration comme retrouvée ? C\'est définitif : elle sera close et son statut ne pourra plus changer.')) return
+    const message = await saveStatus(item, status)
+    if (message) showToast(message, 'error')
+  }
+
+  const handleReject = async (reason) => {
+    const message = await saveStatus(declarationToReject, 'REJETEE', reason)
+    if (!message) setDeclarationToReject(null)
+    return message
   }
 
   const handleDeleteUser = async (userId) => {
@@ -996,24 +1025,26 @@ function App() {
                     </td>
                     <td className="text-gray-600 dark:text-gray-300">{item.incident_location}</td>
                     <td>
-                      <span className={`badge ${
-                        item.status === 'RETROUVE' ? 'badge-success' : 'badge-warning'
-                      }`}>
-                        {item.status === 'RETROUVE' ? 'Retrouvé' : 'En attente'}
+                      <span className={`badge whitespace-nowrap ${statutDe(item.status).badge}`}>
+                        {statutDe(item.status).libelle}
                       </span>
+                      {item.status === 'REJETEE' && (
+                        <p
+                          className="mt-1 max-w-32 truncate text-xs text-gray-500 dark:text-gray-400"
+                          title={item.admin_comment}
+                        >
+                          {item.admin_comment}
+                        </p>
+                      )}
                     </td>
-                    <td className="max-w-xs truncate text-gray-600 dark:text-gray-300">{item.description}</td>
+                    <td className="max-w-44 truncate text-gray-600 dark:text-gray-300" title={item.description}>{item.description}</td>
                     <td className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        {item.status === 'EN_ATTENTE' && (
-                          <button
-                            onClick={() => handleMarkAsFound(item.id)}
-                            className="p-2 rounded-lg hover:bg-emerald-50 text-gray-400 hover:text-emerald-600 transition-colors"
-                            title="Marquer comme retrouvé"
-                          >
-                            <Check className="w-5 h-5" />
-                          </button>
-                        )}
+                      <div className="flex items-center justify-end gap-1">
+                        <ActionsStatut
+                          statut={item.status}
+                          desactive={changingStatusId === item.id}
+                          onChoisir={(status) => handleChangeStatus(item, status)}
+                        />
                         <button
                           onClick={() => handleDelete(item.id)}
                           className="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
@@ -1067,12 +1098,8 @@ function App() {
                         <p className="font-semibold text-gray-900">{getDocName(item.document_type_id)}</p>
                         <p className="text-gray-600">📍 {item.incident_location}</p>
                         <p className="text-gray-500 text-xs mt-1">📅 {formatDateFR(item.incident_date)}</p>
-                        <span className={`inline-block mt-2 px-2 py-0.5 rounded-full text-xs font-medium ${
-                          item.status === 'RETROUVE' 
-                            ? 'bg-emerald-100 text-emerald-700' 
-                            : 'bg-amber-100 text-amber-700'
-                        }`}>
-                          {item.status === 'RETROUVE' ? 'Retrouvé' : 'En attente'}
+                        <span className={`inline-block mt-2 px-2 py-0.5 rounded-full text-xs font-medium ${statutDe(item.status).couleurs}`}>
+                          {statutDe(item.status).libelle}
                         </span>
                       </div>
                     </Popup>
@@ -1210,7 +1237,7 @@ function App() {
           <div className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Perdus / En attente</span>
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Non retrouvés</span>
                 <span className="text-sm font-bold text-amber-600">{lostPercentage}%</span>
               </div>
               <div className="progress-bar">
@@ -1467,6 +1494,13 @@ function App() {
   return (
     <div className="flex min-h-screen bg-background">
       {toastMessage}
+      {declarationToReject && (
+        <RejetDialog
+          description={`${getDocName(declarationToReject.document_type_id)} de ${declarationToReject.profiles?.full_name || 'Utilisateur inconnu'}, ${declarationToReject.incident_location}`}
+          onRejeter={handleReject}
+          onFermer={() => setDeclarationToReject(null)}
+        />
+      )}
 
       <aside className="fixed left-0 top-0 h-full w-72 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 flex flex-col z-50">
         <div className="p-6 border-b border-gray-100 dark:border-gray-800">
@@ -1508,7 +1542,7 @@ function App() {
         </div>
       </aside>
 
-      <main className="flex-1 ml-72">
+      <main className="flex-1 min-w-0 ml-72">
         <header className="sticky top-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 z-40">
           <div className="flex items-center justify-between px-8 py-4">
             <div>

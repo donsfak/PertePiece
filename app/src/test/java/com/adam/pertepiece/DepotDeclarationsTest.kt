@@ -276,6 +276,62 @@ class DepotDeclarationsTest {
         assertNull(serveur.declaration)
     }
 
+    @Test
+    fun `une declaration traitee garde sa photo et le refus est explique`() {
+        listOf("EN_TRAITEMENT", "VALIDEE", "REJETEE").forEach { statut ->
+            declarationAvecAnciennePhoto()
+            serveur.statut = statut
+
+            val erreur = erreurDe<ErreurUtilisateur> { depot.supprimer("d1") }
+
+            assertEquals("Cette déclaration est traitée et ne peut plus être supprimée.", erreur.message)
+            assertEquals(statut, setOf(ancienne), serveur.photos.keys)
+            assertEquals(statut, "d1" to ancienne, serveur.declaration)
+        }
+    }
+
+    @Test
+    fun `une declaration retrouvee se supprime avec sa photo`() = runBlocking {
+        declarationAvecAnciennePhoto()
+        serveur.statut = "RETROUVE"
+
+        depot.supprimer("d1")
+
+        assertTrue(serveur.photos.isEmpty())
+        assertNull(serveur.declaration)
+    }
+
+    // --- Marquer comme retrouvé ---
+
+    @Test
+    fun `marquer retrouve change seulement le statut`() = runBlocking {
+        declarationAvecAnciennePhoto()
+        serveur.statut = "VALIDEE"
+
+        depot.marquerRetrouvee("d1")
+
+        assertEquals("RETROUVE", serveur.statut)
+        assertEquals("""{"status":"RETROUVE"}""", serveur.derniereModification.toString())
+        assertEquals("d1" to ancienne, serveur.declaration)
+    }
+
+    @Test
+    fun `marquer retrouvee une declaration supprimee entre-temps est signale`() {
+        val erreur = erreurDe<ErreurUtilisateur> { depot.marquerRetrouvee("d1") }
+
+        assertEquals("Cette déclaration n'existe plus.", erreur.message)
+    }
+
+    @Test
+    fun `si marquer retrouve echoue, l'erreur remonte et le statut ne change pas`() {
+        declarationAvecAnciennePhoto()
+        serveur.panneEcriture = Panne.COUPURE
+
+        erreurDe<Exception> { depot.marquerRetrouvee("d1") }
+
+        assertEquals("EN_ATTENTE", serveur.statut)
+    }
+
     // --- Messages ---
 
     @Test

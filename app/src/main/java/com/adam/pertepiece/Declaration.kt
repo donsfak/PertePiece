@@ -12,6 +12,7 @@ data class Declaration(
     @SerialName("incident_location") val incidentLocation: String? = "",
     val description: String? = "",
     val status: String? = "EN_ATTENTE",
+    @SerialName("admin_comment") val adminComment: String? = null, // Écrit par l'admin, jamais par l'app
 
     // C'EST ICI LA CORRECTION : Ajoute le '?' après String
     @SerialName("image_url")

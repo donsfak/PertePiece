@@ -1,54 +1,7 @@
--- Vérifie les règles des photos privées, avec des comptes et des chemins fictifs.
+-- Vérifie les règles des photos privées, avec des chemins fictifs (outils : 01_outils.sql).
 -- Une assertion fausse arrête le script avec une erreur.
 \set ON_ERROR_STOP on
 \set QUIET on
-
-create schema test;
-grant usage on schema test to anon, authenticated;
-
-create function test.connecter(qui text) returns void language sql as $$
-  select set_config('request.jwt.claims',
-    json_build_object('sub', case qui
-      when 'awa' then '11111111-1111-4111-8111-111111111111'
-      when 'koffi' then '22222222-2222-4222-8222-222222222222'
-      when 'admin' then '99999999-9999-4999-8999-999999999999' end)::text, true)
-$$;
-
--- Réussit seulement si la requête est refusée pour manque de droits (42501)
-create function test.refuse(cas text, requete text) returns void language plpgsql as $$
-begin
-  begin
-    execute requete;
-  exception when insufficient_privilege then
-    raise notice 'ok - %', cas;
-    return;
-  end;
-  raise exception 'ECHEC - % : la requête a été acceptée', cas;
-end;
-$$;
-
--- Vérifie le nombre de lignes touchées ou lues
-create function test.lignes(cas text, attendu int, requete text) returns void language plpgsql as $$
-declare
-  n int;
-begin
-  execute requete;
-  get diagnostics n = row_count;
-  if n <> attendu then
-    raise exception 'ECHEC - % : % ligne(s) au lieu de %', cas, n, attendu;
-  end if;
-  raise notice 'ok - %', cas;
-end;
-$$;
-
-insert into auth.users (id) values
-  ('11111111-1111-4111-8111-111111111111'),
-  ('22222222-2222-4222-8222-222222222222'),
-  ('99999999-9999-4999-8999-999999999999');
-insert into public.profiles (id, full_name, role) values
-  ('11111111-1111-4111-8111-111111111111', 'Awa Fictive', 'CITOYEN'),
-  ('22222222-2222-4222-8222-222222222222', 'Koffi Fictif', 'CITOYEN'),
-  ('99999999-9999-4999-8999-999999999999', 'Admin Fictif', 'ADMIN');
 
 \set awa '''11111111-1111-4111-8111-111111111111'''
 \set photo_awa '11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.jpg'
@@ -130,10 +83,15 @@ alter table public.declarations enable trigger verifier_photo_declaration;
 begin;
 set local role authenticated;
 select test.connecter('awa');
+savepoint ancienne_adresse;
 select test.lignes('changer le statut d''une ancienne déclaration reste possible', 1,
   $$ update public.declarations set status = 'RETROUVE' where incident_location = 'Ancienne' $$);
+-- Une déclaration retrouvée ne se modifie plus : on revient avant, pour remplacer sa photo
+rollback to savepoint ancienne_adresse;
 select test.lignes('remplacer l''ancienne adresse par un chemin', 1,
   $$ update public.declarations set image_url = '$$ || :'photo_awa' || $$' where incident_location = 'Ancienne' $$);
+select test.lignes('puis la marquer retrouvée', 1,
+  $$ update public.declarations set status = 'RETROUVE' where incident_location = 'Ancienne' $$);
 
 -- === Suppression par le propriétaire ===
 select test.lignes('le propriétaire supprime sa photo', 1,
@@ -160,4 +118,4 @@ select test.lignes('le compte supprimé ne laisse ni déclaration ni archive', 0
   union all
   select 1 from public.archives_declarations where original_user_id = '22222222-2222-4222-8222-222222222222' $$);
 
-\echo 'Tous les tests de la base sont passés.'
+\echo 'Photos privées : tous les tests sont passés.'

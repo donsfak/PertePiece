@@ -20,7 +20,8 @@ if [ -z "$pret" ]; then
   exit 1
 fi
 
-for fichier in tests/00_schema_initial.sql migrations/*.sql tests/photos_privees.sql; do
+for fichier in tests/00_schema_initial.sql migrations/*.sql \
+  tests/01_outils.sql tests/photos_privees.sql tests/statuts.sql; do
   echo "== $fichier"
   docker exec --interactive "$conteneur" \
     psql --username postgres --set ON_ERROR_STOP=1 --quiet --tuples-only --no-align <"$fichier"

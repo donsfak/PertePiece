@@ -18,6 +18,7 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -30,6 +31,8 @@ class FauxSupabase {
 
     val photos = mutableMapOf<String, ByteArray>()
     var declaration: Pair<String, String?>? = null // id, image_url
+    var statut = "EN_ATTENTE"
+    var derniereModification: JsonObject? = null
 
     var panneEnvoi = Panne.AUCUNE
     var panneEcriture = Panne.AUCUNE
@@ -107,15 +110,20 @@ class FauxSupabase {
             }
             else -> { // PATCH
                 avantEcriture()
+                derniereModification = json()
                 val image = json()["image_url"]?.jsonPrimitive?.content
                 val apres = declaration?.let { it.copy(second = image ?: it.second) }
-                panne(panneEcriture, lignes(apres)) { declaration = apres }
+                val nouveauStatut = json()["status"]?.jsonPrimitive?.content
+                panne(panneEcriture, lignes(apres)) {
+                    declaration = apres
+                    nouveauStatut?.let { statut = it }
+                }
             }
         }
     }
 
     private fun lignes(ligne: Pair<String, String?>?) = ligne?.let { (_, image) ->
-        """[{"image_url":${image?.let { "\"$it\"" }}}]"""
+        """[{"image_url":${image?.let { "\"$it\"" }},"status":"$statut"}]"""
     } ?: "[]"
 
     private fun MockRequestHandleScope.panne(panne: Panne, reponse: String, effet: () -> Unit): HttpResponseData {
