@@ -7,7 +7,7 @@ import io.ktor.client.plugins.HttpRequestTimeoutException
 import java.io.IOException
 
 /** Erreur dont le message, en français, peut être affiché tel quel dans un Toast (coupé après deux lignes). */
-class ErreurUtilisateur(message: String, cause: Throwable? = null) : Exception(message, cause)
+open class ErreurUtilisateur(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /** Le message à afficher : celui de l'erreur s'il est prévu pour l'utilisateur, sinon [parDefaut]. */
 fun messagePour(erreur: Exception, parDefaut: String): String =

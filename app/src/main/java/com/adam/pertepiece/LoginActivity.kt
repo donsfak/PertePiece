@@ -2,6 +2,8 @@ package com.adam.pertepiece
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
+import android.util.Patterns
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -39,7 +41,15 @@ class LoginActivity : AppCompatActivity() {
             if (email.isNotBlank() && pwd.isNotBlank()) {
                 lifecycleScope.launch {
                     try {
-                        SupabaseClient.comptes.connecter(email, pwd)
+                        try {
+                            SupabaseClient.comptes.connecter(email, pwd)
+                        } catch (e: EmailNonConfirme) {
+                            // L'app a pu être fermée avant la saisie du code : le précédent a peut-être expiré
+                            startActivity(
+                                CodeActivity.intention(this@LoginActivity, UsageCode.INSCRIPTION, email, envoyer = true)
+                            )
+                            return@launch
+                        }
 
                         if (cbRemember.isChecked) {
                             prefs.edit().putString("saved_email", email).apply()
@@ -77,41 +87,24 @@ class LoginActivity : AppCompatActivity() {
     private fun showResetPasswordDialog() {
         val inputResetEmail = EditText(this)
         inputResetEmail.hint = "Entrez votre email"
+        inputResetEmail.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
         val padding = 50
         inputResetEmail.setPadding(padding, padding, padding, padding)
 
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle("Mot de passe oublié")
-            .setMessage("Nous allons vous envoyer un lien pour réinitialiser votre mot de passe.")
+            .setMessage("Nous allons vous envoyer un code pour changer votre mot de passe.")
             .setView(inputResetEmail)
             .setPositiveButton("Envoyer") { _, _ ->
-                val email = inputResetEmail.text.toString()
-                if (email.isNotBlank()) {
-                    sendResetEmail(email)
+                // Un espace ajouté par le clavier suffirait pour que le code ne parte jamais, sans erreur
+                val email = inputResetEmail.text.toString().trim()
+                if (Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                    startActivity(CodeActivity.intention(this, UsageCode.MOT_DE_PASSE, email, envoyer = true))
+                } else {
+                    Toast.makeText(this, "Vérifiez l'adresse email.", Toast.LENGTH_SHORT).show()
                 }
             }
             .setNegativeButton("Annuler", null)
             .show()
     }
-
-    private fun sendResetEmail(email: String) {
-        lifecycleScope.launch {
-            try {
-                SupabaseClient.comptes.demanderReinitialisation(email)
-
-                Toast.makeText(
-                    this@LoginActivity,
-                    "Si cet email a un compte, un lien lui est envoyé. Vérifiez vos spams.",
-                    Toast.LENGTH_LONG
-                ).show()
-            } catch (e: CancellationException) {
-                throw e // Écran quitté : rien à afficher
-            } catch (e: Exception) {
-                val message = messagePour(e, "Envoi impossible. Vérifiez votre connexion puis réessayez.")
-                Toast.makeText(this@LoginActivity, message, Toast.LENGTH_LONG).show()
-                journaliser("Demande de réinitialisation", e)
-            }
-        }
-    }
 }
-

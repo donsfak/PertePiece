@@ -1,5 +1,7 @@
 package com.adam.pertepiece
 
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable // Nécessaire pour la recherche
@@ -220,5 +222,14 @@ class MainActivity : AppCompatActivity() {
         }
         startActivity(Intent(this, LoginActivity::class.java))
         finish()
+    }
+
+    companion object {
+        /** Repart de cet écran, sans retour possible aux précédents. */
+        fun intentionDeLancement(contexte: Context): Intent =
+            // Même intention que l'icône de l'app : sinon, l'icône empilerait un second écran sur celui-ci
+            Intent.makeMainActivity(ComponentName(contexte, MainActivity::class.java))
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
     }
 }

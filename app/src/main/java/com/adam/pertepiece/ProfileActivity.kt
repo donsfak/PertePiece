@@ -1,7 +1,5 @@
 package com.adam.pertepiece
 
-import android.content.ComponentName
-import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageButton
@@ -74,13 +72,8 @@ class ProfileActivity : AppCompatActivity() {
             SupabaseClient.comptes.deconnecter()
             // Android peut refuser d'ouvrir un écran quand l'app est en arrière-plan
             withResumed {
-                // MainActivity ouvre l'écran de connexion. Même intention que l'icône de l'app :
-                // sinon, l'icône empilerait un second écran sur celui-ci
-                val intent = Intent.makeMainActivity(ComponentName(this@ProfileActivity, MainActivity::class.java))
-                intent.addCategory(Intent.CATEGORY_LAUNCHER)
-                // On vide la pile d'activités pour empêcher le retour arrière
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                startActivity(intent)
+                // MainActivity ouvre l'écran de connexion
+                startActivity(MainActivity.intentionDeLancement(this@ProfileActivity))
             }
         }
     }

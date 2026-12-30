@@ -1,21 +1,18 @@
 package com.adam.pertepiece
 
-import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import io.github.jan.supabase.gotrue.auth
-import io.github.jan.supabase.gotrue.handleDeeplinks
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/**
- * Activity to handle password reset after user clicks the email link.
- * This activity is opened via deep link: pertepiece://login-callback
- */
+/** Choix du nouveau mot de passe. Se ferme si aucun code n'a été accepté juste avant dans [CodeActivity]. */
 class ResetPasswordActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,75 +23,50 @@ class ResetPasswordActivity : AppCompatActivity() {
         val inputConfirmPassword = findViewById<EditText>(R.id.inputConfirmPassword)
         val btnResetPassword = findViewById<Button>(R.id.btnResetPassword)
 
-        // Handle the deep link to extract session
-        handleDeepLink(intent)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                // Android a pu fermer l'app depuis la saisie du code
+                if (!SupabaseClient.comptes.peutChangerMotDePasse() && !SupabaseClient.comptes.suivreConnexion().first()) {
+                    afficher("Votre code n'est plus valable. Demandez-en un nouveau.")
+                    finish()
+                    return@repeatOnLifecycle
+                }
+                // Lu ici plutôt qu'après l'appui : l'écran a pu être recréé pendant le changement
+                SupabaseClient.comptes.suivreConnexion().first { it }
+                afficher("Mot de passe modifié avec succès !")
+                startActivity(MainActivity.intentionDeLancement(this@ResetPasswordActivity))
+                finish()
+            }
+        }
 
         btnResetPassword.setOnClickListener {
-            val newPassword = inputNewPassword.text.toString()
-            val confirmPassword = inputConfirmPassword.text.toString()
-
+            val nouveau = inputNewPassword.text.toString()
             when {
-                newPassword.isBlank() -> {
-                    Toast.makeText(this, "Veuillez entrer un nouveau mot de passe", Toast.LENGTH_SHORT).show()
-                }
-                newPassword.length < LONGUEUR_MIN_MOT_DE_PASSE -> {
-                    Toast.makeText(this, "Le mot de passe doit contenir au moins $LONGUEUR_MIN_MOT_DE_PASSE caractères", Toast.LENGTH_SHORT).show()
-                }
-                newPassword != confirmPassword -> {
-                    Toast.makeText(this, "Les mots de passe ne correspondent pas", Toast.LENGTH_SHORT).show()
-                }
-                else -> {
-                    updatePassword(newPassword)
-                }
+                nouveau.isBlank() -> afficher("Veuillez entrer un nouveau mot de passe")
+                nouveau != inputConfirmPassword.text.toString() -> afficher("Les mots de passe ne correspondent pas")
+                else -> changer(nouveau, btnResetPassword)
             }
         }
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        handleDeepLink(intent)
-    }
-
-    private fun handleDeepLink(intent: Intent?) {
-        if (intent != null) {
-            try {
-                SupabaseClient.client.handleDeeplinks(intent)
-            } catch (e: Exception) {
-                journaliser("Lecture du lien de réinitialisation", e)
-            }
-        }
-        // L'écran reste ouvert sans session : l'envoi vérifie qu'il y en a une
-        Toast.makeText(this, "Entrez votre nouveau mot de passe", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun updatePassword(newPassword: String) {
+    private fun changer(nouveau: String, bouton: Button) {
+        bouton.isEnabled = false
         lifecycleScope.launch {
             try {
-                // Check if user is authenticated
-                val session = SupabaseClient.client.auth.currentSessionOrNull()
-                if (session == null) {
-                    Toast.makeText(this@ResetPasswordActivity, 
-                        "Vous devez d'abord cliquer sur le lien dans votre email.\nSi vous l'avez déjà fait, veuillez réessayer.", 
-                        Toast.LENGTH_LONG).show()
-                    return@launch
-                }
-
-                SupabaseClient.comptes.changerMotDePasse(newPassword)
-                
-                Toast.makeText(this@ResetPasswordActivity, 
-                    "Mot de passe modifié avec succès !", Toast.LENGTH_LONG).show()
-                
-                // Go to main activity
-                startActivity(Intent(this@ResetPasswordActivity, MainActivity::class.java))
-                finishAffinity() // Clear the back stack
-                
+                SupabaseClient.comptes.changerMotDePasse(nouveau)
             } catch (e: CancellationException) {
                 throw e // Écran quitté : rien à afficher
             } catch (e: Exception) {
-                val message = messagePour(e, "Modification impossible. Vérifiez votre connexion puis réessayez.")
-                Toast.makeText(this@ResetPasswordActivity, message, Toast.LENGTH_LONG).show()
+                afficher(messagePour(e, "Modification impossible. Vérifiez votre connexion puis réessayez."))
                 journaliser("Changement du mot de passe", e)
+                if (!SupabaseClient.comptes.peutChangerMotDePasse()) finish() // Il faut un nouveau code
+            } finally {
+                bouton.isEnabled = true
             }
         }
+    }
+
+    private fun afficher(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 }
