@@ -2,6 +2,7 @@ package com.adam.pertepiece
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.exceptions.RestException
+import io.github.jan.supabase.gotrue.OtpType
 import io.github.jan.supabase.gotrue.SessionSource
 import io.github.jan.supabase.gotrue.SessionStatus
 import io.github.jan.supabase.gotrue.auth
@@ -31,8 +32,24 @@ const val LONGUEUR_MIN_MOT_DE_PASSE = 8
 /** Limite du serveur, en octets : une lettre accentuée en compte deux. */
 private const val TAILLE_MAX_MOT_DE_PASSE = 72
 
+/** Longueurs que Supabase permet de régler. L'app les accepte toutes et n'en affiche aucune. */
+private val LONGUEURS_CODE = 6..10
+
 /** L'état de la session, pour choisir l'écran à montrer au lancement. */
 enum class EtatSession { ABSENTE, CHARGEMENT, OUVERTE, HORS_LIGNE }
+
+/** Ce qui suit une inscription acceptée. SE_CONNECTER : l'email a peut-être déjà un compte. */
+enum class SuiteInscription { SESSION_OUVERTE, CODE_A_SAISIR, SE_CONNECTER }
+
+/** Ce que permet le code reçu par email. */
+enum class UsageCode(val type: OtpType.Email) {
+    INSCRIPTION(OtpType.Email.SIGNUP),
+    MOT_DE_PASSE(OtpType.Email.RECOVERY)
+}
+
+/** Le mot de passe est bon, mais le code d'inscription n'a pas encore été saisi. */
+class EmailNonConfirme(cause: Throwable) :
+    ErreurUtilisateur("Votre adresse email n'est pas encore confirmée.", cause)
 
 /**
  * Les opérations sur le compte du citoyen. Quand la réponse du serveur dépend de l'existence
@@ -47,6 +64,9 @@ class Comptes(
 
     /** Survit aux écrans : la session peut revenir après la fermeture du profil. */
     private val portee = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Garde la session ouverte par un code de mot de passe : elle ne connecte pas le citoyen avant le changement. */
+    private val recuperation by lazy(creerClientTemporaire)
 
     /**
      * Suit la session enregistrée. Une session expirée est en CHARGEMENT pendant son renouvellement, puis
@@ -88,10 +108,10 @@ class Comptes(
                 this.password = motDePasse
             }
         } catch (e: RestException) {
+            // Le serveur ne le dit qu'après avoir vérifié le mot de passe : cela ne révèle rien
+            if (e.error == "email_not_confirmed") throw EmailNonConfirme(e)
             throw ErreurUtilisateur(
                 when {
-                    // Le serveur ne le dit qu'après avoir vérifié le mot de passe : cela ne révèle rien
-                    e.error == "email_not_confirmed" -> "Votre adresse email n'est pas encore confirmée."
                     // Email inconnu, mot de passe faux et compte banni : même réponse
                     e.statusCode == 400 -> "Email ou mot de passe incorrect."
                     e.statusCode == 429 -> "Trop de tentatives. Réessayez dans quelques minutes."
@@ -102,21 +122,23 @@ class Comptes(
     }
 
     /**
-     * Se termine normalement aussi quand l'email a déjà un compte. Un email de confirmation qui ne part
+     * Si le serveur demande un code, la suite est la même quand l'email a déjà un compte. S'il n'en demande
+     * pas, un compte nouveau est connecté aussitôt : la différence vient du serveur. Un email de confirmation qui ne part
      * pas reste signalé, alors qu'il n'est envoyé qu'à un compte nouveau ou non confirmé : sans cela,
      * un citoyen attendrait un compte qui n'a pas été créé.
      */
-    suspend fun inscrire(nom: String, email: String, motDePasse: String) {
+    suspend fun inscrire(nom: String, email: String, motDePasse: String): SuiteInscription {
         exigerLongueur(motDePasse)
         try {
-            client.auth.signUpWith(Email) {
+            val sansSession = client.auth.signUpWith(Email) {
                 this.email = email
                 this.password = motDePasse
                 // Un trigger SQL lit « full_name » pour créer le profil
                 this.data = buildJsonObject { put("full_name", nom) }
             }
+            return if (sansSession == null) SuiteInscription.SESSION_OUVERTE else SuiteInscription.CODE_A_SAISIR
         } catch (e: RestException) {
-            if (e.error == "user_already_exists") return
+            if (e.error == "user_already_exists") return SuiteInscription.SE_CONNECTER
             throw ErreurUtilisateur(
                 when (e.error) {
                     "weak_password" -> MOT_DE_PASSE_FAIBLE
@@ -131,27 +153,76 @@ class Comptes(
      * Ne signale que les pannes de réseau. Un refus du serveur est seulement noté dans les logs :
      * une demande répétée trop vite, par exemple, n'est refusée que si le compte existe.
      */
-    suspend fun demanderReinitialisation(email: String) {
+    suspend fun envoyerCode(usage: UsageCode, email: String) {
         try {
-            client.auth.resetPasswordForEmail(email, redirectUrl = "pertepiece://login-callback")
+            when (usage) {
+                UsageCode.INSCRIPTION -> client.auth.resendEmail(usage.type, email)
+                UsageCode.MOT_DE_PASSE -> {
+                    recuperation.auth.clearSession() // Peut rester d'une demande abandonnée, pour un autre compte
+                    recuperation.auth.resetPasswordForEmail(email)
+                }
+            }
         } catch (e: RestException) {
-            journaliser("Demande de réinitialisation", e)
+            journaliser("Envoi du code", e)
         }
     }
 
-    suspend fun changerMotDePasse(nouveau: String) {
-        exigerLongueur(nouveau)
+    /**
+     * Continue si l'écran est recréé (rotation) : le code ne sert qu'une fois. Le résultat se lit
+     * dans [suivreCode]. Compte inconnu, banni, code faux ou expiré : même message.
+     */
+    suspend fun verifierCode(usage: UsageCode, email: String, saisie: String): Unit = withContext(NonCancellable) {
+        val code = saisie.filter { it in '0'..'9' } // Un code collé peut contenir des espaces
+        if (code.length !in LONGUEURS_CODE) throw ErreurUtilisateur("Entrez le code reçu par email, en entier.")
         try {
-            client.auth.updateUser { password = nouveau }
+            clientDe(usage).auth.verifyEmailOtp(usage.type, email = email, token = code)
         } catch (e: RestException) {
             throw ErreurUtilisateur(
-                when (e.error) {
-                    "same_password" -> "Choisissez un mot de passe différent de l'ancien."
-                    "weak_password" -> MOT_DE_PASSE_FAIBLE
+                when (e.statusCode) {
+                    429 -> "Trop de tentatives. Réessayez dans quelques minutes."
+                    in 400..499 -> "Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau."
+                    else -> "Vérification impossible pour le moment. Réessayez plus tard."
+                }, e
+            )
+        }
+    }
+
+    /** Vrai une fois le code accepté : le citoyen est connecté, ou peut choisir un nouveau mot de passe. */
+    fun suivreCode(usage: UsageCode): Flow<Boolean> = suivreOuverture(clientDe(usage))
+
+    /** Vrai quand le citoyen est connecté. */
+    fun suivreConnexion(): Flow<Boolean> = suivreOuverture(client)
+
+    private fun suivreOuverture(client: SupabaseClient) =
+        client.auth.sessionStatus.map { it is SessionStatus.Authenticated }.distinctUntilChanged()
+
+    private fun clientDe(usage: UsageCode) = when (usage) {
+        UsageCode.INSCRIPTION -> client
+        UsageCode.MOT_DE_PASSE -> recuperation
+    }
+
+    /** Faux sans code accepté, ou si l'app a été fermée depuis : il faut un nouveau code. */
+    fun peutChangerMotDePasse(): Boolean = recuperation.auth.currentSessionOrNull() != null
+
+    /** Demande un code accepté juste avant. Connecte ensuite le citoyen, même si l'écran est recréé entre-temps. */
+    suspend fun changerMotDePasse(nouveau: String): Unit = withContext(NonCancellable) {
+        exigerLongueur(nouveau)
+        if (!peutChangerMotDePasse()) throw ErreurUtilisateur(NOUVEAU_CODE)
+        try {
+            recuperation.auth.updateUser { password = nouveau }
+        } catch (e: RestException) {
+            if (e.statusCode == 401 || e.statusCode == 403) recuperation.auth.clearSession() // Expirée
+            throw ErreurUtilisateur(
+                when {
+                    e.error == "same_password" -> "Choisissez un mot de passe différent de l'ancien."
+                    e.error == "weak_password" -> MOT_DE_PASSE_FAIBLE
+                    !peutChangerMotDePasse() -> NOUVEAU_CODE
                     else -> "Modification impossible pour le moment. Réessayez plus tard."
                 }, e
             )
         }
+        recuperation.auth.currentSessionOrNull()?.let { client.auth.importSession(it) }
+        recuperation.auth.clearSession()
     }
 
     /** Efface toujours la session du téléphone, même si le serveur ne répond pas. */
@@ -221,5 +292,6 @@ class Comptes(
 
     private companion object {
         const val MOT_DE_PASSE_FAIBLE = "Mot de passe trop facile à deviner. Choisissez-en un autre."
+        const val NOUVEAU_CODE = "Votre code n'est plus valable. Demandez-en un nouveau."
     }
 }

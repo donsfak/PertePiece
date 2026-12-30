@@ -4,7 +4,7 @@ Application **Android (Kotlin)** pour déclarer la perte d'une pièce d'identit�
 
 ## Fonctionnalités
 
-- Inscription, connexion, mot de passe oublié et réinitialisation.
+- Inscription, connexion et mot de passe oublié, avec un code reçu par email.
 - Formulaire de déclaration par type de document, avec une photo facultative.
 - Photos privées : réduites et débarrassées de leurs métadonnées (dont le GPS) avant l'envoi, visibles seulement par leur auteur et l'admin.
 - Suivi de chaque déclaration : en attente, en traitement, validée, rejetée (avec le motif) ou retrouvé.
@@ -38,7 +38,7 @@ Le dashboard (`pertepiece-admin/`) n'accepte que les comptes `ADMIN` et ne crée
 
 | Fichier | Rôle |
 |---|---|
-| `LoginActivity`, `SignUpActivity`, `ForgotPasswordActivity`, `ResetPasswordActivity` | Écrans du compte |
+| `LoginActivity`, `SignUpActivity`, `CodeActivity`, `ResetPasswordActivity` | Écrans du compte |
 | `Comptes` | Connexion, inscription, mot de passe et déconnexion |
 | `GardeRenouvellement` | Empêche une session fermée hors ligne de revenir |
 | `MainActivity`, `DeclarationAdapter` | Écran de lancement : liste des déclarations, ou connexion sans session |

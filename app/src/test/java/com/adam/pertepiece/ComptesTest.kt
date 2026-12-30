@@ -15,6 +15,7 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -46,6 +47,9 @@ class ComptesTest {
     private val sessions = MemorySessionManager()
     private val requetes = CopyOnWriteArrayList<String>()
 
+    @Volatile
+    private var dernierCorps = ""
+
     /** Statut et corps de la prochaine réponse ; `null` : pas de réseau. */
     @Volatile
     private var reponse: Pair<Int, String>? = 200 to "{}"
@@ -60,6 +64,7 @@ class ComptesTest {
 
     private val serveur = MockEngine { requete ->
         requetes += requete.url.encodedPath
+        dernierCorps = (requete.body as? TextContent)?.text.orEmpty()
         lenteur.join()
         val connexion = reponseConnexion.takeIf { requete.url.parameters["grant_type"] == "password" }
         val (statut, corps) = connexion ?: reponse ?: throw IOException("coupure")
@@ -257,12 +262,22 @@ class ComptesTest {
     // --- Inscription ---
 
     @Test
-    fun `l'inscription se termine pareil si l'email a deja un compte`() {
+    fun `l'inscription se termine pareil si l'email a deja un compte`() = runBlocking<Unit> {
+        // Le serveur répond la même chose pour un compte nouveau et un compte existant
         reponse = 200 to """{"id":"11111111-1111-4111-8111-111111111111","aud":"authenticated","email":"$email"}"""
-        assertNull(messageDe { comptes.inscrire("Awa", email, motDePasse) })
 
+        assertEquals(SuiteInscription.CODE_A_SAISIR, comptes.inscrire("Awa", email, motDePasse))
+        assertNull(sessions.loadSession())
+    }
+
+    @Test
+    fun `sans confirmation de l'email, l'inscription connecte ou renvoie a la connexion`() = runBlocking<Unit> {
         reponse = refus(422, "user_already_exists")
-        assertNull(messageDe { comptes.inscrire("Awa", email, motDePasse) })
+        assertEquals(SuiteInscription.SE_CONNECTER, comptes.inscrire("Awa", email, motDePasse))
+
+        reponse = renouvellement
+        assertEquals(SuiteInscription.SESSION_OUVERTE, comptes.inscrire("Awa", email, motDePasse))
+        comptes.attendre(EtatSession.OUVERTE)
     }
 
     @Test
@@ -295,7 +310,8 @@ class ComptesTest {
 
         reponse = 200 to """{"id":"11111111-1111-4111-8111-111111111111","aud":"authenticated"}"""
         assertNull(messageDe { comptes.inscrire("Awa", email, "12345678") })
-        assertNull(messageDe { ouvrirSession(); comptes.changerMotDePasse("12345678") })
+        accepterCode()
+        assertNull(messageDe { comptes.changerMotDePasse("12345678") })
     }
 
     @Test
@@ -308,35 +324,182 @@ class ComptesTest {
 
     @Test
     fun `reprendre l'ancien mot de passe est explique`() {
+        accepterCode()
         reponse = refus(422, "same_password")
 
         assertEquals(
             "Choisissez un mot de passe différent de l'ancien.",
-            messageDe { ouvrirSession(); comptes.changerMotDePasse(motDePasse) }
+            messageDe { comptes.changerMotDePasse(motDePasse) }
         )
+        assertTrue(comptes.peutChangerMotDePasse()) // Sans demander un nouveau code
     }
 
-    // --- Mot de passe oublié ---
+    // --- Codes reçus par email ---
+
+    private val code = "12345678"
+
+    /** Le citoyen saisit le bon code de mot de passe. */
+    private fun accepterCode() {
+        val suite = reponse
+        reponse = renouvellement
+        assertNull(messageDe { comptes.verifierCode(UsageCode.MOT_DE_PASSE, email, code) })
+        reponse = suite
+    }
 
     @Test
-    fun `la demande de reinitialisation se termine pareil pour toute reponse du serveur`() {
+    fun `la demande d'un code se termine pareil pour toute reponse du serveur`() {
         val reponses = listOf(
             200 to "{}", // Compte inconnu, ou email envoyé
             refus(429, "over_email_send_rate_limit"), // Seulement si le compte existe
             refus(500, "unexpected_failure") // Envoi raté : seulement si le compte existe
         )
 
-        assertEquals(List(3) { null }, reponses.map {
-            reponse = it
-            messageDe { comptes.demanderReinitialisation(email) }
-        })
+        for (usage in UsageCode.values()) {
+            assertEquals(List(3) { null }, reponses.map {
+                reponse = it
+                messageDe { comptes.envoyerCode(usage, email) }
+            })
+        }
+        assertEquals(List(3) { "/auth/v1/resend" } + List(3) { "/auth/v1/recover" }, requetes.toList())
     }
 
     @Test
-    fun `une panne de reseau pendant la demande est signalee`() {
+    fun `une panne de reseau pendant la demande d'un code est signalee`() {
         reponse = null
 
-        assertEquals("réseau", messageDe { comptes.demanderReinitialisation(email) })
+        for (usage in UsageCode.values()) {
+            assertEquals("réseau", messageDe { comptes.envoyerCode(usage, email) })
+        }
+    }
+
+    @Test
+    fun `un code de 6 a 10 chiffres est envoye, meme colle avec des espaces`() {
+        reponse = renouvellement
+
+        for (saisie in listOf("123456", "12345678", " 1234 5678 ", "1234567890")) {
+            assertNull(messageDe { comptes.verifierCode(UsageCode.INSCRIPTION, email, saisie) })
+            assertTrue(dernierCorps, "\"token\":\"${saisie.replace(" ", "")}\"" in dernierCorps)
+        }
+    }
+
+    @Test
+    fun `un code incomplet n'est pas envoye et n'indique aucune longueur`() {
+        for (saisie in listOf("", "12345", "12345678901", "abcdefgh")) {
+            val message = messageDe { comptes.verifierCode(UsageCode.INSCRIPTION, email, saisie) }
+
+            assertEquals("Entrez le code reçu par email, en entier.", message)
+        }
+        assertTrue(requetes.isEmpty())
+    }
+
+    @Test
+    fun `un code refuse ne revele rien sur le compte`() {
+        for (usage in UsageCode.values()) {
+            // Code faux, expiré ou compte inconnu, puis compte banni
+            for (erreur in listOf("otp_expired", "user_banned")) {
+                reponse = refus(403, erreur)
+                assertEquals(
+                    "Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau.",
+                    messageDe { comptes.verifierCode(usage, email, code) }
+                )
+            }
+            reponse = refus(429, "over_request_rate_limit")
+            assertEquals(
+                "Trop de tentatives. Réessayez dans quelques minutes.",
+                messageDe { comptes.verifierCode(usage, email, code) }
+            )
+            reponse = 503 to "panne"
+            assertEquals(
+                "Vérification impossible pour le moment. Réessayez plus tard.",
+                messageDe { comptes.verifierCode(usage, email, code) }
+            )
+        }
+    }
+
+    @Test
+    fun `le code d'inscription connecte le citoyen`() = runBlocking<Unit> {
+        reponse = renouvellement
+
+        comptes.verifierCode(UsageCode.INSCRIPTION, email, code)
+
+        assertTrue(dernierCorps, "\"type\":\"signup\"" in dernierCorps)
+        assertTrue(comptes.suivreCode(UsageCode.INSCRIPTION).first())
+        comptes.attendre(EtatSession.OUVERTE)
+    }
+
+    @Test
+    fun `le code du mot de passe ne connecte qu'apres le changement`() = runBlocking<Unit> {
+        accepterCode()
+        assertTrue(dernierCorps, "\"type\":\"recovery\"" in dernierCorps)
+        assertTrue(comptes.suivreCode(UsageCode.MOT_DE_PASSE).first())
+        assertNull(sessions.loadSession())
+        assertNull(client.auth.currentSessionOrNull())
+
+        reponse = 200 to """{"id":"11111111-1111-4111-8111-111111111111","aud":"authenticated"}"""
+        comptes.changerMotDePasse("nouveau-mot")
+
+        comptes.attendre(EtatSession.OUVERTE)
+        assertFalse(comptes.peutChangerMotDePasse()) // Un code ne sert qu'à un changement
+    }
+
+    @Test
+    fun `sans code accepte, le mot de passe ne change pas`() = runBlocking<Unit> {
+        ouvrirSession() // Même connecté
+
+        assertEquals(
+            "Votre code n'est plus valable. Demandez-en un nouveau.",
+            messageDe { comptes.changerMotDePasse("nouveau-mot") }
+        )
+        assertTrue(requetes.isEmpty())
+    }
+
+    @Test
+    fun `une verification trop ancienne demande un nouveau code`() {
+        accepterCode()
+        reponse = refus(403, "bad_jwt")
+
+        assertEquals(
+            "Votre code n'est plus valable. Demandez-en un nouveau.",
+            messageDe { comptes.changerMotDePasse("nouveau-mot") }
+        )
+        assertFalse(comptes.peutChangerMotDePasse())
+    }
+
+    @Test
+    fun `une panne pendant le changement permet de reessayer sans nouveau code`() {
+        accepterCode()
+
+        for ((panne, message) in listOf(
+            null to "réseau",
+            (503 to "panne") to "Modification impossible pour le moment. Réessayez plus tard."
+        )) {
+            reponse = panne
+            assertEquals(message, messageDe { comptes.changerMotDePasse("nouveau-mot") })
+            assertTrue(comptes.peutChangerMotDePasse())
+        }
+    }
+
+    @Test
+    fun `une nouvelle demande oublie le code accepte pour un autre compte`() {
+        accepterCode()
+
+        assertNull(messageDe { comptes.envoyerCode(UsageCode.MOT_DE_PASSE, "kofi@exemple.invalid") })
+
+        assertFalse(comptes.peutChangerMotDePasse())
+    }
+
+    @Test
+    fun `un code accepte pendant une rotation de l'ecran n'est pas perdu`() = runBlocking<Unit> {
+        reponse = renouvellement
+        lenteur = Job()
+        val ecran = launch(Dispatchers.Default) { comptes.verifierCode(UsageCode.INSCRIPTION, email, code) }
+        withTimeout(5_000) { while (requetes.isEmpty()) delay(5) }
+
+        ecran.cancel()
+        delay(50)
+        lenteur.complete()
+
+        withTimeout(5_000) { comptes.suivreCode(UsageCode.INSCRIPTION).first { it } }
     }
 
     @Test

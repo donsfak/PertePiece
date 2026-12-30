@@ -16,8 +16,16 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PertePiece">
 
+        <!-- Écrans du compte : une rotation ne coupe pas la demande en cours et garde ses messages -->
         <activity
             android:name=".SignUpActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:theme="@style/Theme.PertePiece.Login" />
+
+        <activity
+            android:name=".CodeActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"
             android:theme="@style/Theme.PertePiece.Login" />
 
@@ -41,6 +49,7 @@
 
         <activity
             android:name=".ResetPasswordActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="true"
             android:launchMode="singleTask"
             android:theme="@style/Theme.PertePiece.Login">
