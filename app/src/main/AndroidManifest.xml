@@ -21,7 +21,7 @@
             android:name=".SignUpActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"
-            android:theme="@style/Theme.PertePiece.Login" />
+            android:theme="@style/Theme.PertePiece.Clair" />
 
         <activity
             android:name=".PolitiqueActivity"
@@ -32,7 +32,7 @@
             android:name=".CodeActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"
-            android:theme="@style/Theme.PertePiece.Login" />
+            android:theme="@style/Theme.PertePiece.Clair" />
 
         <activity
             android:name=".DeclarationFormActivity"
@@ -56,12 +56,12 @@
             android:name=".ResetPasswordActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"
-            android:theme="@style/Theme.PertePiece.Login" />
+            android:theme="@style/Theme.PertePiece.Clair" />
 
         <activity
             android:name=".LoginActivity"
             android:exported="false"
-            android:theme="@style/Theme.PertePiece.Login" />
+            android:theme="@style/Theme.PertePiece.Clair" />
     </application>
 
 </manifest>

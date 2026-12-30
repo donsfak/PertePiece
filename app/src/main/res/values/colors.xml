@@ -124,9 +124,4 @@
     <color name="purple_700">@color/primary_dark</color>
     <color name="teal_200">@color/primary_light</color>
     <color name="teal_700">@color/primary</color>
-    <color name="input_stroke">#E2E8F0</color>
-    <color name="brand_blue">@color/primary</color>
-    <color name="brand_blue_dark">@color/primary_dark</color>
-    <color name="login_background">@color/background</color>
-    <color name="login_card_background">@color/surface</color>
 </resources>

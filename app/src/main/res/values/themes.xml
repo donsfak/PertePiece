@@ -340,13 +340,4 @@
         <item name="android:letterSpacing">0.04</item>
     </style>
 
-
-    <!-- Écrans du compte, jusqu'à leur passage à Theme.PertePiece.Clair -->
-    <style name="Theme.PertePiece.Auth" parent="Theme.PertePiece">
-        <item name="android:statusBarColor">@color/primary</item>
-        <item name="android:windowLightStatusBar">false</item>
-    </style>
-
-    <style name="Theme.PertePiece.Login" parent="Theme.PertePiece.Auth" />
-
 </resources>

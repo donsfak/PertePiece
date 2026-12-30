@@ -2,7 +2,6 @@ package com.adam.pertepiece
 
 import android.content.Intent
 import android.os.Bundle
-import android.text.InputType
 import android.util.Patterns
 import android.widget.Button
 import android.widget.EditText
@@ -10,6 +9,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -18,6 +18,7 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
+        ecarterDesBarres(findViewById(R.id.panneau))
 
         val inputEmail = findViewById<EditText>(R.id.inputEmail)
         val inputPassword = findViewById<EditText>(R.id.inputPassword)
@@ -74,7 +75,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
         // 2. Inscription
-        tvSignUpLink.setOnClickListener {
+        tvSignUpLink.ajouterLien("S'inscrire") {
             startActivity(Intent(this, SignUpActivity::class.java))
         }
 
@@ -85,16 +86,12 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun showResetPasswordDialog() {
-        val inputResetEmail = EditText(this)
-        inputResetEmail.hint = "Entrez votre email"
-        inputResetEmail.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-        val padding = 50
-        inputResetEmail.setPadding(padding, padding, padding, padding)
+        val vue = layoutInflater.inflate(R.layout.dialogue_email, null)
+        val inputResetEmail = vue.findViewById<EditText>(R.id.inputResetEmail)
 
-        androidx.appcompat.app.AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Mot de passe oublié")
-            .setMessage("Nous allons vous envoyer un code pour changer votre mot de passe.")
-            .setView(inputResetEmail)
+            .setView(vue)
             .setPositiveButton("Envoyer") { _, _ ->
                 // Un espace ajouté par le clavier suffirait pour que le code ne parte jamais, sans erreur
                 val email = inputResetEmail.text.toString().trim()

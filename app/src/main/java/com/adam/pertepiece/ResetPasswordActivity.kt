@@ -1,8 +1,10 @@
 package com.adam.pertepiece
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
@@ -18,10 +20,14 @@ class ResetPasswordActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_reset_password)
+        ecarterDesBarres(findViewById(R.id.panneau))
 
         val inputNewPassword = findViewById<EditText>(R.id.inputNewPassword)
         val inputConfirmPassword = findViewById<EditText>(R.id.inputConfirmPassword)
         val btnResetPassword = findViewById<Button>(R.id.btnResetPassword)
+
+        findViewById<TextView>(R.id.tvAideMotDePasse).text = "$LONGUEUR_MIN_MOT_DE_PASSE caractères au moins"
+        findViewById<View>(R.id.btnRetour).setOnClickListener { finish() } // Mène à la connexion
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
