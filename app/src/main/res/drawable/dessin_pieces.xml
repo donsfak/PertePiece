@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carte d'identité, passeport et permis : docs/design/sources/connexion.html, à partir de y = 160 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="190dp"
+    android:viewportWidth="390"
+    android:viewportHeight="190">
+    <group
+        android:translateY="-160">
+        <path
+            android:fillColor="@color/marque_cercle"
+            android:pathData="M45,330a150,150 0 1,0 300,0a150,150 0 1,0 -300,0z" />
+        <group
+            android:pivotX="96"
+            android:pivotY="270"
+            android:rotation="-14">
+            <path
+                android:fillColor="#FF9A2E"
+                android:pathData="M36,208h116a12,12 0 0,1 12,12v70a12,12 0 0,1 -12,12h-116a12,12 0 0,1 -12,-12v-70a12,12 0 0,1 12,-12z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M43,226h28a5,5 0 0,1 5,5v40a5,5 0 0,1 -5,5h-28a5,5 0 0,1 -5,-5v-40a5,5 0 0,1 5,-5z" />
+            <path
+                android:pathData="M92,236h54M92,254h54M92,272h30"
+                android:strokeWidth="7"
+                android:strokeColor="#7A3D00"
+                android:strokeLineCap="round" />
+        </group>
+        <group
+            android:pivotX="300"
+            android:pivotY="270"
+            android:rotation="13">
+            <path
+                android:fillColor="#FF9DB6"
+                android:pathData="M244,204h116a12,12 0 0,1 12,12v70a12,12 0 0,1 -12,12h-116a12,12 0 0,1 -12,-12v-70a12,12 0 0,1 12,-12z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M250,236a14,14 0 1,0 28,0a14,14 0 1,0 -28,0z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M244,278a20,20 0 0,1 40,0z" />
+            <path
+                android:pathData="M302,232h50M302,252h34"
+                android:strokeWidth="7"
+                android:strokeColor="#8C1F42"
+                android:strokeLineCap="round" />
+        </group>
+        <path
+            android:fillColor="#4D1026"
+            android:pathData="M155,176h88a12,12 0 0,1 12,12v146a12,12 0 0,1 -12,12h-88a12,12 0 0,1 -12,-12v-146a12,12 0 0,1 12,-12z" />
+        <path
+            android:fillColor="#8E2A4C"
+            android:pathData="M149,170h88a12,12 0 0,1 12,12v146a12,12 0 0,1 -12,12h-88a12,12 0 0,1 -12,-12v-146a12,12 0 0,1 12,-12z" />
+        <path
+            android:fillColor="#B4476B"
+            android:pathData="M142,170h0a5,5 0 0,1 5,5v160a5,5 0 0,1 -5,5h-0a5,5 0 0,1 -5,-5v-160a5,5 0 0,1 5,-5z" />
+        <path
+            android:pathData="M171,232a25,25 0 1,0 50,0a25,25 0 1,0 -50,0zM186,232a10,25 0 1,0 20,0a10,25 0 1,0 -20,0zM171,232h50M176,219h40M176,245h40"
+            android:strokeWidth="3.5"
+            android:strokeColor="#F2C879"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

@@ -67,12 +67,182 @@
     <style name="Theme.PertePiece" parent="Base.Theme.PertePiece" />
 
     <!-- ═══════════════════════════════════════════════════════════════
-         Login/Auth Screen Theme
-         Light status bar variant for auth screens
+         Refonte (docs/design/DESIGN.md) : toujours clair, même si le téléphone est en sombre.
+         Chaque étape y passe ses écrans ; à la fin, ce thème remplace Theme.PertePiece.
          ═══════════════════════════════════════════════════════════════ -->
-    <style name="Theme.PertePiece.Auth" parent="Theme.PertePiece">
-        <item name="android:statusBarColor">@color/primary</item>
+    <style name="Theme.PertePiece.Clair" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/marque</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/texte</item>
+        <item name="colorOnSurfaceVariant">@color/texte_secondaire</item>
+        <item name="colorOutline">@color/bord_champ</item>
+        <item name="colorError">@color/erreur</item>
+
+        <!-- Pas de police ici : AppCompat la ferait passer avant celle des styles de texte -->
+        <item name="android:textColorPrimary">@color/texte</item>
+        <item name="android:textColorSecondary">@color/texte_secondaire</item>
+        <item name="android:textColorHint">@color/texte_exemple</item>
+
+        <!-- Visible sous la page pendant que le clavier monte -->
+        <item name="android:windowBackground">@color/white</item>
+        <!-- À partir d'Android 15, voir ecarterDesBarres -->
+        <item name="android:statusBarColor">@color/marque</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.PertePiece.Dialogue</item>
+    </style>
+
+    <style name="ThemeOverlay.PertePiece.Dialogue" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <!-- Fond blanc : Material le teinte par sa couleur, puis par son élévation -->
+        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="alertDialogStyle">@style/Widget.PertePiece.Dialogue</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Widget.PertePiece.Dialogue.Titre</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.PertePiece.Dialogue.Bouton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.PertePiece.Dialogue.Bouton</item>
+    </style>
+
+    <style name="Widget.PertePiece.Dialogue" parent="MaterialAlertDialog.Material3">
+        <!-- 80 dp par défaut : sur un petit écran, le clavier cachait le champ -->
+        <item name="backgroundInsetTop">16dp</item>
+        <item name="backgroundInsetBottom">16dp</item>
+    </style>
+
+    <style name="Widget.PertePiece.Dialogue.Titre" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.PertePiece.SousTitre</item>
+    </style>
+
+    <style name="Widget.PertePiece.Dialogue.Bouton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.PertePiece.Lien</item>
+    </style>
+
+    <!-- Textes -->
+    <style name="TextAppearance.PertePiece.Titre" parent="TextAppearance.AppCompat">
+        <item name="android:textColor">@color/texte</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:fontFamily">@font/figtree_extrabold</item>
+        <item name="fontFamily">@font/figtree_extrabold</item>
+        <item name="lineHeight">35sp</item>
+    </style>
+
+    <style name="TextAppearance.PertePiece.SousTitre" parent="TextAppearance.AppCompat">
+        <item name="android:textColor">@color/texte</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">@font/figtree_bold</item>
+        <item name="fontFamily">@font/figtree_bold</item>
+    </style>
+
+    <style name="TextAppearance.PertePiece.Texte" parent="TextAppearance.AppCompat">
+        <item name="android:textColor">@color/texte_secondaire</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/figtree_regular</item>
+        <item name="fontFamily">@font/figtree_regular</item>
+        <item name="lineHeight">25sp</item>
+    </style>
+
+    <style name="TextAppearance.PertePiece.Aide" parent="TextAppearance.AppCompat">
+        <item name="android:textColor">@color/texte_aide</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/figtree_regular</item>
+        <item name="fontFamily">@font/figtree_regular</item>
+    </style>
+
+    <style name="TextAppearance.PertePiece.Lien" parent="TextAppearance.AppCompat">
+        <item name="android:textColor">@color/marque</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/figtree_bold</item>
+        <item name="fontFamily">@font/figtree_bold</item>
+    </style>
+
+    <style name="TextAppearance.PertePiece.GrosBouton" parent="TextAppearance.PertePiece.Lien">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <!-- Nom d'un champ, au-dessus de lui -->
+    <style name="Widget.PertePiece.Etiquette" parent="Widget.AppCompat.TextView">
+        <item name="android:layout_marginBottom">7dp</item>
+        <item name="android:textColor">@color/texte</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/figtree_semibold</item>
+    </style>
+
+    <style name="Widget.PertePiece.TitreDeSection" parent="Widget.AppCompat.TextView">
+        <item name="android:layout_marginTop">26dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.PertePiece.SousTitre</item>
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
+    </style>
+
+    <!-- Formes. Le haut arrondi du panneau blanc est posé en bas de l'en-tête bleu, par-dessus son dessin -->
+    <style name="Widget.PertePiece.HautDuPanneau" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:background">@drawable/fond_panneau</item>
+    </style>
+
+    <style name="Widget.PertePiece.Panneau" parent="">
+        <!-- Une case alignée sur les champs dépasse dans la marge : son effet d'appui ne doit pas être coupé -->
+        <item name="android:clipToPadding">false</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingBottom">24dp</item>
+    </style>
+
+    <style name="Widget.PertePiece.GrosBouton" parent="Widget.Material3.Button">
+        <item name="android:minHeight">58dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.PertePiece.GrosBouton</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="backgroundTint">@color/fond_gros_bouton</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
+    </style>
+
+    <style name="Widget.PertePiece.BoutonRond" parent="Widget.AppCompat.ImageButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/fond_bouton_rond</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+    <!-- À poser sur le TextInputLayout, puis Widget.PertePiece.Saisie sur son TextInputEditText -->
+    <style name="Widget.PertePiece.Champ" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundMode">none</item>
+        <item name="hintEnabled">false</item>
+    </style>
+
+    <style name="Widget.PertePiece.Champ.MotDePasse">
+        <item name="endIconMode">password_toggle</item>
+        <item name="endIconDrawable">@drawable/oeil_mot_de_passe</item>
+        <item name="endIconTint">@null</item>
+    </style>
+
+    <style name="Widget.PertePiece.Saisie" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/fond_champ</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:textColor">@color/texte</item>
+        <item name="android:textColorHint">@color/texte_exemple</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/figtree_regular</item>
+    </style>
+
+    <style name="Widget.PertePiece.Saisie.MotDePasse">
+        <item name="android:inputType">textPassword</item>
+        <item name="android:paddingEnd">56dp</item>
+    </style>
+
+    <style name="Widget.PertePiece.Saisie.Code">
+        <item name="android:minHeight">64dp</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">@font/figtree_semibold</item>
     </style>
 
     <!-- ═══════════════════════════════════════════════════════════════
@@ -170,7 +340,13 @@
         <item name="android:letterSpacing">0.04</item>
     </style>
 
-    <!-- Legacy theme alias for backward compatibility -->
+
+    <!-- Écrans du compte, jusqu'à leur passage à Theme.PertePiece.Clair -->
+    <style name="Theme.PertePiece.Auth" parent="Theme.PertePiece">
+        <item name="android:statusBarColor">@color/primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
     <style name="Theme.PertePiece.Login" parent="Theme.PertePiece.Auth" />
 
 </resources>

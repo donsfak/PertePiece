@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carte d'identité : docs/design/sources/inscription.html, à partir de x = 224 et y = 66 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="166dp"
+    android:height="156dp"
+    android:viewportWidth="166"
+    android:viewportHeight="156">
+    <group
+        android:translateX="-224"
+        android:translateY="-66">
+        <path
+            android:fillColor="@color/marque_cercle"
+            android:pathData="M226,170a104,104 0 1,0 208,0a104,104 0 1,0 -208,0z" />
+        <group
+            android:pivotX="310"
+            android:pivotY="130"
+            android:rotation="-9">
+            <path
+                android:fillColor="#FF9A2E"
+                android:pathData="M258,88h110a12,12 0 0,1 12,12v68a12,12 0 0,1 -12,12h-110a12,12 0 0,1 -12,-12v-68a12,12 0 0,1 12,-12z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M264,105h27a5,5 0 0,1 5,5v39a5,5 0 0,1 -5,5h-27a5,5 0 0,1 -5,-5v-39a5,5 0 0,1 5,-5z" />
+            <path
+                android:pathData="M311,114h52M311,132h52M311,150h28"
+                android:strokeWidth="7"
+                android:strokeColor="#7A3D00"
+                android:strokeLineCap="round" />
+        </group>
+    </group>
+</vector>

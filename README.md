@@ -39,6 +39,7 @@ Le dashboard (`pertepiece-admin/`) n'accepte que les comptes `ADMIN` et ne crée
 | Fichier | Rôle |
 |---|---|
 | `LoginActivity`, `SignUpActivity`, `CodeActivity`, `ResetPasswordActivity` | Écrans du compte |
+| `MiseEnPage` | Marges du système et liens dans un texte, pour les écrans de la refonte |
 | `Comptes` | Connexion, inscription, mot de passe et déconnexion |
 | `GardeRenouvellement` | Empêche une session fermée hors ligne de revenir |
 | `MainActivity`, `DeclarationAdapter` | Écran de lancement : liste des déclarations, ou connexion sans session |
@@ -49,3 +50,5 @@ Le dashboard (`pertepiece-admin/`) n'accepte que les comptes `ADMIN` et ne crée
 | `StatutDeclaration` | Libellé, couleurs et actions permises pour chaque statut |
 | `ProfileActivity`, `Profile` | Profil |
 | `SupabaseClient` | Connexion à Supabase |
+
+Le design suit [`docs/design/DESIGN.md`](docs/design/DESIGN.md). La police Figtree est incluse avec sa licence OFL (`app/src/main/assets/licences/`).
