@@ -30,7 +30,7 @@ class SignUpActivity : AppCompatActivity() {
             val pwd = inputPassword.text.toString()
 
             if (!cbPolicy.isChecked) {
-                Toast.makeText(this, "Veuillez accepter les conditions.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Veuillez accepter la politique de confidentialité.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             if (name.isBlank() || email.isBlank() || pwd.isBlank()) {
