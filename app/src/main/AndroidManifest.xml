@@ -24,6 +24,11 @@
             android:theme="@style/Theme.PertePiece.Login" />
 
         <activity
+            android:name=".PolitiqueActivity"
+            android:exported="false"
+            android:theme="@style/Theme.PertePiece.Clair" />
+
+        <activity
             android:name=".CodeActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"
