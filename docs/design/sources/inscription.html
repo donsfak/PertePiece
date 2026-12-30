@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Inscription</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#2438C9}a:hover{color:#16238A}
+input::placeholder{color:#5A6080;opacity:1}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #2438C9; color: #14183A; font-family: Figtree, system-ui, sans-serif; position: relative; overflow: hidden; display: flex; flex-direction: column">
+<header style="position: relative; height: 194px; box-sizing: border-box; flex: none; padding: 28px 24px 0; color: #FFFFFF">
+<svg aria-hidden="true" width="390" height="230" viewBox="0 0 390 230" style="position: absolute; left: 0; top: 0">
+<circle cx="330" cy="170" r="104" fill="#3E54E8"></circle>
+<g transform="rotate(-9 310 130)"><rect x="246" y="88" width="134" height="92" rx="12" fill="#FF9A2E"></rect><rect x="259" y="105" width="37" height="49" rx="5" fill="#FFFFFF"></rect><path d="M311 114h52M311 132h52M311 150h28" stroke="#7A3D00" stroke-width="7" stroke-linecap="round"></path></g>
+</svg>
+<button aria-label="Retour" style="position: relative; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #4B60EE; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"></path></svg></button>
+<h1 style="position: relative; margin: 18px 0 0; width: 210px; font-size: 32px; line-height: 1.1; font-weight: 800">Créez votre compte</h1>
+</header>
+<main style="position: relative; flex: 1; background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 26px 24px 0; display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 16px; font-weight: 600">Nom complet
+<input placeholder="Awa Fictive" style="height: 56px; box-sizing: border-box; padding: 0 18px; border: 2px solid #7C84AE; border-radius: 16px; background: #FFFFFF; color: #14183A; font: 400 17px Figtree, sans-serif"></label>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 16px; font-weight: 600">Adresse email
+<input type="email" placeholder="awa@exemple.com" style="height: 56px; box-sizing: border-box; padding: 0 18px; border: 2px solid #7C84AE; border-radius: 16px; background: #FFFFFF; color: #14183A; font: 400 17px Figtree, sans-serif"></label>
+<div style="display: flex; flex-direction: column; gap: 7px">
+<label for="mdp" style="font-size: 16px; font-weight: 600">Mot de passe</label>
+<div style="position: relative"><input id="mdp" type="password" aria-describedby="aide" style="width: 100%; height: 56px; box-sizing: border-box; padding: 0 56px 0 18px; border: 2px solid #7C84AE; border-radius: 16px; background: #FFFFFF; color: #14183A; font: 400 17px Figtree, sans-serif">
+<button aria-label="Afficher le mot de passe" style="position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border: 0; background: transparent; color: #4A5180; padding: 10px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div>
+<span id="aide" style="font-size: 15px; color: #4A5180">8 caractères au moins</span>
+</div>
+<div style="display: flex; align-items: flex-start; gap: 12px; padding: 4px 0">
+<input id="accord" type="checkbox" checked style="flex: none; width: 24px; height: 24px; margin: 0; accent-color: #2438C9">
+<p style="margin: 0; font-size: 16px; line-height: 1.45"><label for="accord">J'accepte la </label><a href="E-Politique.dc.html" style="font-weight: 700">politique de confidentialité</a></p>
+</div>
+<button style="width: 100%; height: 58px; border: 0; border-radius: 29px; background: #2438C9; color: #FFFFFF; font: 700 18px Figtree, sans-serif">S'inscrire</button>
+<p style="margin: 2px 0 0; font-size: 16px; text-align: center; color: #3C4266">Déjà un compte ? <a href="D-Connexion.dc.html" style="font-weight: 700; text-decoration: none">Se connecter</a></p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

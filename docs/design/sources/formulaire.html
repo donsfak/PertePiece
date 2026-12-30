@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mélange, nouvelle déclaration</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#2438C9}a:hover{color:#16238A}
+input::placeholder,textarea::placeholder{color:#5A6080;opacity:1}
+</style>
+</helmet>
+<div style="width: 390px; height: 892px; box-sizing: border-box; background: #FFFFFF; color: #14183A; font-family: Figtree, system-ui, sans-serif; padding: 28px 24px 28px; display: flex; flex-direction: column; gap: 20px">
+<button aria-label="Retour" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #EEF0FA; color: #2438C9; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"></path></svg></button>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.1; font-weight: 800">Quelle pièce<br>avez-vous perdue ?</h1>
+<div role="group" aria-label="Type de pièce" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ types }}" as="t" hint-placeholder-count="5">
+<button aria-pressed="{{ t.choisi }}" onClick="{{ t.choisir }}" style="grid-column: {{ t.colonne }}; min-height: 74px; box-sizing: border-box; padding: 12px 14px; border: 3px solid {{ t.bord }}; border-radius: 20px; background: {{ t.fond }}; color: {{ t.encre }}; text-align: left; font: 700 17px/1.2 Figtree, sans-serif; display: flex; align-items: center; justify-content: space-between; gap: 8px">{{ t.nom }}<sc-if value="{{ t.choisi }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" style="flex: none"><circle cx="13" cy="13" r="13" fill="#FFC93C"></circle><path d="M7.500 13.500l4 4 7.500-8.500" fill="none" stroke="#14183A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 16px; font-weight: 600">Date de la perte
+<input value="12/12/2026" style="width: 100%; height: 56px; box-sizing: border-box; padding: 0 16px; border: 2px solid #7C84AE; border-radius: 16px; color: #14183A; font: 400 17px Figtree, sans-serif"></label>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 16px; font-weight: 600">Lieu
+<input value="Plateau" style="width: 100%; height: 56px; box-sizing: border-box; padding: 0 16px; border: 2px solid #7C84AE; border-radius: 16px; color: #14183A; font: 400 17px Figtree, sans-serif"></label>
+</div>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 16px; font-weight: 600">Que s'est-il passé ?
+<textarea style="height: 104px; box-sizing: border-box; padding: 14px 16px; border: 2px solid #7C84AE; border-radius: 16px; color: #14183A; font: 400 17px/1.4 Figtree, sans-serif; resize: none">Oublié à l'arrière d'un taxi, près de la gare du Plateau.</textarea></label>
+<button style="display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; padding: 0 18px; border: 2px dashed #8C99F0; border-radius: 20px; background: #F5F6FF; color: #14183A; text-align: left; font-family: inherit">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2438C9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 8h4l1.500-3h5L16 8h4v11H4z"></path><circle cx="12" cy="13" r="3.500"></circle></svg>
+<span style="display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 17px; font-weight: 700">Ajouter une photo</strong><span style="font-size: 15px; color: #4A5180">Facultatif, visible par vous et l'agent</span></span>
+</button>
+<button style="margin-top: 4px; width: 100%; height: 58px; flex: none; border: 0; border-radius: 29px; background: #2438C9; color: #FFFFFF; font: 700 18px Figtree, sans-serif">Envoyer ma déclaration</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":892}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { choix: 'Passeport' }; }
+renderVals() {
+const t = [["Carte d'identité", '#FF9A2E', '#2B1500'], ['Passeport', '#7A1F3D', '#FFFFFF'], ['Permis de conduire', '#FF9DB6', '#3D0A1B'], ['Extrait de naissance', '#006A70', '#FFFFFF'], ['Autre pièce', '#E4E2EC', '#14183A']];
+return { types: t.map(([nom, fond, encre], i) => ({ nom, encre, fond, colonne: i === 4 ? 'span 2' : 'auto', choisi: this.state.choix === nom, bord: this.state.choix === nom ? '#FFC93C' : fond, choisir: () => this.setState({ choix: nom }) })) };
+}
+}
+</script>
+</body>
+</html>

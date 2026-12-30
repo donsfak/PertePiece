@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Dashboard, mode sombre</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#2438C9}a:hover{color:#16238A}
+input::placeholder{color:#B4BBE4;opacity:1}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th{padding:14px 16px;text-align:left;font-size:15px;font-weight:600;color:#B4BBE4;border-bottom:2px solid #343C78}
+.t td{padding:14px 16px;font-size:16px;border-bottom:1px solid #2A3163}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 900px; box-sizing: border-box; background: #0F1330; color: #F1F3FF; font-family: Figtree, system-ui, sans-serif; display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 1 1 232px; box-sizing: border-box; background: #1A2591; color: #FFFFFF; padding: 28px 16px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0 12px 2px; font-size: 24px; font-weight: 800">PertePiece</p>
+<p style="margin: 0 12px 22px; font-size: 15px; color: #D5DBFF">Espace des agents</p>
+<a href="#declarations" aria-current="page" style="display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; background: #FFFFFF; color: #2438C9; font-size: 17px; font-weight: 700; text-decoration: none">Déclarations</a>
+<a href="#citoyens" style="display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none">Utilisateurs</a>
+<a href="#rapports" style="display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none">Rapports</a>
+<a href="#audit" style="display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none">Audit</a>
+<a href="#parametres" style="display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none">Paramètres</a>
+<div style="margin-top: auto; padding: 20px 12px 0; display: flex; flex-direction: column; gap: 10px">
+<strong style="font-size: 16px; font-weight: 700">Admin Fictif</strong>
+<button style="height: 46px; border: 2px solid #8C99F0; border-radius: 23px; background: transparent; color: #FFFFFF; font: 600 16px Figtree, sans-serif">Se déconnecter</button>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 36px; display: flex; flex-direction: column; gap: 26px">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 36px; line-height: 1.1; font-weight: 800">2 déclarations en attente</h1><p style="margin: 0; font-size: 17px; color: #C2C8EE">Les dossiers en attente passent en premier</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<input aria-label="Rechercher" placeholder="Nom, lieu, type de pièce" style="width: 260px; height: 50px; box-sizing: border-box; padding: 0 18px; border: 2px solid #6670B8; border-radius: 25px; background: #1B2148; color: #F1F3FF; font: 400 16px Figtree, sans-serif">
+<button style="height: 50px; padding: 0 22px; border: 0; border-radius: 25px; background: #2A3478; color: #DDE2FF; font: 700 16px Figtree, sans-serif">Exporter en PDF</button>
+</div>
+</header>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+<div style="background: #FFC93C; color: #14183A; border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 36px; line-height: 1; font-weight: 800">2</strong><span style="font-size: 16px; font-weight: 600">En attente</span></div>
+<div style="background: #4056EE; color: #FFFFFF; border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 36px; line-height: 1; font-weight: 800">1</strong><span style="font-size: 16px; font-weight: 600">En traitement</span></div>
+<div style="background: #12492F; color: #C6F5D9; border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 36px; line-height: 1; font-weight: 800">1</strong><span style="font-size: 16px; font-weight: 600">Validée</span></div>
+<div style="background: #5C1F1B; color: #FFD9D3; border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 36px; line-height: 1; font-weight: 800">1</strong><span style="font-size: 16px; font-weight: 600">Rejetée</span></div>
+<div style="background: #262C58; border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 36px; line-height: 1; font-weight: 800">1</strong><span style="font-size: 16px; font-weight: 600">Retrouvée</span></div>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 760px">
+<thead><tr><th scope="col" style="width: 27%">Pièce</th><th scope="col" style="width: 19%">Déclarant</th><th scope="col" style="width: 15%">Perdue le</th><th scope="col" style="width: 14%">Lieu</th><th scope="col" style="width: 25%">Statut</th></tr></thead>
+<tbody>
+<tr><td><a href="F-Dossier.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; color: #F1F3FF; text-decoration: none"><span style="flex: none; width: 34px; height: 24px; border-radius: 5px; background: #FF9A2E"></span>Carte d'identité</a></td><td>Koffi Fictif</td><td>18/12/2026</td><td>Abobo</td><td><span style="display: inline-block; padding: 7px 14px; border-radius: 17px; background: #57400A; color: #FFE39A; font-size: 15px; font-weight: 700">En attente</span></td></tr>
+<tr><td><a href="F-Dossier.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; color: #F1F3FF; text-decoration: none"><span style="flex: none; width: 34px; height: 24px; border-radius: 5px; background: #FF9A2E"></span>Carte d'identité</a></td><td>Awa Fictive</td><td>20/12/2026</td><td>Cocody</td><td><span style="display: inline-block; padding: 7px 14px; border-radius: 17px; background: #57400A; color: #FFE39A; font-size: 15px; font-weight: 700">En attente</span></td></tr>
+<tr><td><a href="F-Dossier.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; color: #F1F3FF; text-decoration: none"><span style="flex: none; width: 24px; height: 34px; margin: 0 5px; border-radius: 5px; background: #C24A72"></span>Passeport</a></td><td>Awa Fictive</td><td>12/12/2026</td><td>Plateau</td><td><span style="display: inline-block; padding: 7px 14px; border-radius: 17px; background: #2A3692; color: #DDE2FF; font-size: 15px; font-weight: 700">En traitement</span></td></tr>
+<tr><td><a href="F-Dossier.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; color: #F1F3FF; text-decoration: none"><span style="flex: none; width: 34px; height: 24px; border-radius: 5px; background: #FF9DB6"></span>Permis de conduire</a></td><td>Awa Fictive</td><td>28/11/2026</td><td>Yopougon</td><td><span style="display: inline-block; padding: 7px 14px; border-radius: 17px; background: #12492F; color: #C6F5D9; font-size: 15px; font-weight: 700">Validée</span></td></tr>
+<tr><td><a href="F-Dossier.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; color: #F1F3FF; text-decoration: none"><span style="flex: none; width: 24px; height: 34px; margin: 0 5px; border-radius: 5px; background: #1FA0A7"></span>Extrait de naissance</a></td><td>Awa Fictive</td><td>15/11/2026</td><td>Marcory</td><td><span style="display: inline-block; padding: 7px 14px; border-radius: 17px; background: #5C1F1B; color: #FFD9D3; font-size: 15px; font-weight: 700">Rejetée</span></td></tr>
+<tr><td><a href="F-Dossier.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; color: #F1F3FF; text-decoration: none"><span style="flex: none; width: 34px; height: 24px; border-radius: 5px; background: #A5A2B8"></span>Autre pièce</a></td><td>Awa Fictive</td><td>30/10/2026</td><td>Treichville</td><td><span style="display: inline-block; padding: 7px 14px; border-radius: 17px; background: #262C58; color: #D5DAF5; font-size: 15px; font-weight: 700">Retrouvée</span></td></tr>
+</tbody>
+</table>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

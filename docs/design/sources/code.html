@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Code reçu par email</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#2438C9}a:hover{color:#16238A}
+input::placeholder{color:#5A6080;opacity:1}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #2438C9; color: #14183A; font-family: Figtree, system-ui, sans-serif; position: relative; overflow: hidden; display: flex; flex-direction: column">
+<header style="position: relative; height: 322px; box-sizing: border-box; flex: none; padding: 28px 24px 0; color: #FFFFFF">
+<svg aria-hidden="true" width="390" height="350" viewBox="0 0 390 350" style="position: absolute; left: 0; top: 0">
+<circle cx="195" cy="300" r="140" fill="#3E54E8"></circle>
+<path d="M95 176l100-66 100 66v150H95z" fill="#E9A800"></path>
+<rect x="117" y="98" width="156" height="150" rx="12" fill="#FFFFFF"></rect>
+<path d="M139 128h70" stroke="#8C99F0" stroke-width="9" stroke-linecap="round"></path>
+<g fill="#2438C9"><circle cx="147" cy="164" r="8"></circle><circle cx="171" cy="164" r="8"></circle><circle cx="195" cy="164" r="8"></circle><circle cx="219" cy="164" r="8"></circle><circle cx="243" cy="164" r="8"></circle></g>
+<path d="M95 176l100 72 100-72v174H95z" fill="#FFC93C"></path>
+<path d="M95 330l78-98M295 330l-78-98" stroke="#E9A800" stroke-width="5"></path>
+</svg>
+<button aria-label="Retour" style="position: relative; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #4B60EE; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"></path></svg></button>
+</header>
+<main style="position: relative; flex: 1; background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 28px 24px 0; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.12; font-weight: 800">Regardez vos emails</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; color: #3C4266">Si awa@exemple.com a un compte, un code lui est envoyé. Pensez à regarder vos spams.</p>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 16px; font-weight: 600; margin-top: 4px">Code reçu
+<input inputmode="numeric" autocomplete="one-time-code" placeholder="Entrez le code" style="height: 64px; box-sizing: border-box; padding: 0 18px; border: 2px solid #2438C9; border-radius: 16px; background: #FFFFFF; color: #14183A; font: 600 22px Figtree, sans-serif"></label>
+<button style="margin-top: 4px; width: 100%; height: 58px; border: 0; border-radius: 29px; background: #2438C9; color: #FFFFFF; font: 700 18px Figtree, sans-serif">Valider</button>
+<p style="margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #4A5180">Renvoyer le code dans 42 s</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
