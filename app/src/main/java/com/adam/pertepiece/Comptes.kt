@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -36,8 +37,13 @@ enum class EtatSession { ABSENTE, CHARGEMENT, OUVERTE, HORS_LIGNE }
 /**
  * Les opérations sur le compte du citoyen. Quand la réponse du serveur dépend de l'existence
  * d'un compte, l'app ne le montre pas. Une exception est notée dans [inscrire].
+ *
+ * [creerClientTemporaire] donne un client dont la session reste en mémoire, sans toucher celle du citoyen.
  */
-class Comptes(private val client: SupabaseClient) {
+class Comptes(
+    private val client: SupabaseClient,
+    private val creerClientTemporaire: () -> SupabaseClient
+) {
 
     /** Survit aux écrans : la session peut revenir après la fermeture du profil. */
     private val portee = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -153,18 +159,24 @@ class Comptes(private val client: SupabaseClient) {
         // Au démarrage de l'app, la bibliothèque réécrirait la session qu'elle est en train de lire
         withTimeoutOrNull(2_000) { client.auth.awaitInitialization() }
         val fermee = client.auth.sessionManager.loadSession()
+        // Sans jeton valide, la bibliothèque efface la session sans prévenir le serveur
+        var serveurPrevenu = client.auth.currentSessionOrNull() != null
         try {
             client.auth.signOut()
         } catch (e: Exception) {
+            serveurPrevenu = false
             journaliser("Déconnexion", e)
             client.auth.clearSession()
         }
-        if (fermee != null) portee.launch { empecherLeRetour(fermee) }
+        if (fermee != null) {
+            portee.launch { empecherLeRetour(fermee) }
+            if (!serveurPrevenu) portee.launch { fermerSurLeServeur(fermee) }
+        }
     }
 
     /**
-     * Hors ligne, la bibliothèque réessaie en boucle de renouveler une session expirée. Effacer la session
-     * n'arrête pas cette boucle : au retour du réseau, elle reconnecterait le citoyen.
+     * [gardeRenouvellement] arrête la boucle de renouvellement, sauf si elle a déjà reçu la nouvelle session et
+     * l'enregistre juste après la déconnexion : dans ce cas, on déconnecte de nouveau.
      */
     private suspend fun empecherLeRetour(fermee: UserSession) {
         client.auth.sessionStatus.first { etat ->
@@ -172,6 +184,28 @@ class Comptes(private val client: SupabaseClient) {
             source is SessionSource.Refresh && source.oldSession.refreshToken == fermee.refreshToken
         }
         deconnecter()
+    }
+
+    /** Dès que le réseau revient, si l'app est encore ouverte. Un autre compte peut être connecté entre-temps. */
+    private suspend fun fermerSurLeServeur(fermee: UserSession) {
+        val temporaire = creerClientTemporaire()
+        try {
+            while (true) {
+                try {
+                    val renouvelee = temporaire.auth.refreshSession(fermee.refreshToken)
+                    temporaire.auth.admin.signOut(renouvelee.accessToken)
+                    return
+                } catch (e: Exception) {
+                    if (e is RestException && e.statusCode < 500) { // Refusée : elle est déjà fermée
+                        journaliser("Fermeture de l'ancienne session", e)
+                        return
+                    }
+                    delay(client.auth.config.retryDelay)
+                }
+            }
+        } finally {
+            temporaire.close()
+        }
     }
 
     private fun exigerLongueur(motDePasse: String) {

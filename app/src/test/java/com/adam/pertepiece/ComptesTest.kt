@@ -1,5 +1,7 @@
 package com.adam.pertepiece
 
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.gotrue.Auth
 import io.github.jan.supabase.gotrue.MemoryCodeVerifierCache
@@ -7,6 +9,7 @@ import io.github.jan.supabase.gotrue.MemorySessionManager
 import io.github.jan.supabase.gotrue.SessionManager
 import io.github.jan.supabase.gotrue.SessionStatus
 import io.github.jan.supabase.gotrue.auth
+import io.github.jan.supabase.gotrue.minimalSettings
 import io.github.jan.supabase.gotrue.user.UserSession
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -47,20 +50,32 @@ class ComptesTest {
     @Volatile
     private var reponse: Pair<Int, String>? = 200 to "{}"
 
+    /** Réponse à une connexion par mot de passe, si elle diffère de [reponse]. */
+    @Volatile
+    private var reponseConnexion: Pair<Int, String>? = null
+
     /** Tant qu'il n'est pas terminé, le serveur ne répond pas : un réseau très lent. */
+    @Volatile
     private var lenteur = Job().apply { complete() }
 
+    private val serveur = MockEngine { requete ->
+        requetes += requete.url.encodedPath
+        lenteur.join()
+        val connexion = reponseConnexion.takeIf { requete.url.parameters["grant_type"] == "password" }
+        val (statut, corps) = connexion ?: reponse ?: throw IOException("coupure")
+        respond(corps, HttpStatusCode.fromValue(statut), headersOf(HttpHeaders.ContentType, "application/json"))
+    }
+
+    @OptIn(SupabaseInternal::class)
     private fun creerClient(
         lireSession: Boolean,
         delaiEssai: Duration = 50.milliseconds,
-        stockage: SessionManager = sessions
+        stockage: SessionManager = sessions,
+        delaiRequete: Duration = 300.milliseconds // Une boucle en attente dure plus longtemps qu'une requête
     ) = createSupabaseClient("https://exemple.invalid", "cle-anonyme") {
-        httpEngine = MockEngine { requete ->
-            requetes += requete.url.encodedPath
-            lenteur.join()
-            val (statut, corps) = reponse ?: throw IOException("coupure")
-            respond(corps, HttpStatusCode.fromValue(statut), headersOf(HttpHeaders.ContentType, "application/json"))
-        }
+        httpEngine = serveur
+        requestTimeout = delaiRequete
+        httpConfig { install(gardeRenouvellement { stockage }) } // Comme dans l'app
         install(Auth) {
             sessionManager = stockage
             codeVerifierCache = MemoryCodeVerifierCache()
@@ -70,8 +85,16 @@ class ComptesTest {
             retryDelay = delaiEssai
         }
     }
+
+    private fun creerClientTemporaire() = createSupabaseClient("https://exemple.invalid", "cle-anonyme") {
+        httpEngine = serveur
+        install(Auth) { minimalSettings() }
+    }
+
+    private fun comptesDe(client: SupabaseClient) = Comptes(client, ::creerClientTemporaire)
+
     private val client = creerClient(lireSession = false)
-    private val comptes = Comptes(client)
+    private val comptes = comptesDe(client)
 
     private fun refus(statut: Int, code: String) = statut to """{"code":$statut,"error_code":"$code","msg":"$code"}"""
 
@@ -93,9 +116,12 @@ class ComptesTest {
     private val renouvellement = 200 to
         """{"access_token":"jeton","refresh_token":"r","expires_in":3600,"token_type":"bearer"}"""
 
-    private suspend fun enregistrerSession(expireDans: Duration) = sessions.saveSession(
+    private suspend fun enregistrerSession(
+        expireDans: Duration,
+        rafraichissement: String = "vieux-rafraichissement"
+    ) = sessions.saveSession(
         UserSession(
-            "vieux-jeton", "vieux-rafraichissement", expiresIn = 3600, tokenType = "bearer", user = null,
+            "vieux-jeton", rafraichissement, expiresIn = 3600, tokenType = "bearer", user = null,
             expiresAt = Clock.System.now() + expireDans
         )
     )
@@ -109,7 +135,7 @@ class ComptesTest {
 
     @Test
     fun `sans session, l'app ouvre la connexion sans appeler le serveur`() = runBlocking<Unit> {
-        assertEquals(EtatSession.ABSENTE, Comptes(lancerApp()).suivreSession().first())
+        assertEquals(EtatSession.ABSENTE, comptesDe(lancerApp()).suivreSession().first())
         assertTrue(requetes.isEmpty())
     }
 
@@ -118,7 +144,7 @@ class ComptesTest {
         reponse = null
         enregistrerSession(expireDans = 3600.seconds)
 
-        Comptes(lancerApp()).attendre(EtatSession.OUVERTE)
+        comptesDe(lancerApp()).attendre(EtatSession.OUVERTE)
 
         assertTrue(requetes.isEmpty())
     }
@@ -128,7 +154,7 @@ class ComptesTest {
         lenteur = Job()
         reponse = renouvellement
         enregistrerSession(expireDans = (-60).seconds)
-        val app = Comptes(lancerApp())
+        val app = comptesDe(lancerApp())
 
         assertEquals(EtatSession.CHARGEMENT, withTimeout(5_000) { app.suivreSession().first() })
 
@@ -140,7 +166,7 @@ class ComptesTest {
     fun `une session expiree hors ligne est gardee et s'ouvre au retour du reseau`() = runBlocking<Unit> {
         reponse = null
         enregistrerSession(expireDans = (-60).seconds)
-        val app = Comptes(lancerApp())
+        val app = comptesDe(lancerApp())
         app.attendre(EtatSession.HORS_LIGNE)
         assertNotNull(sessions.loadSession())
 
@@ -154,7 +180,7 @@ class ComptesTest {
         reponse = null
         enregistrerSession(expireDans = (-60).seconds)
         // Un seul essai de la bibliothèque : le suivant n'aurait lieu qu'après une minute
-        val app = Comptes(creerClient(lireSession = true, delaiEssai = 60.seconds))
+        val app = comptesDe(creerClient(lireSession = true, delaiEssai = 60.seconds))
         app.attendre(EtatSession.HORS_LIGNE)
         assertEquals("réseau", messageDe { app.renouvelerSession() })
         assertNotNull(sessions.loadSession())
@@ -171,7 +197,7 @@ class ComptesTest {
         reponse = refus(400, "refresh_token_not_found")
         enregistrerSession(expireDans = (-60).seconds)
 
-        Comptes(lancerApp()).attendre(EtatSession.ABSENTE)
+        comptesDe(lancerApp()).attendre(EtatSession.ABSENTE)
 
         assertNull(sessions.loadSession())
     }
@@ -339,7 +365,7 @@ class ComptesTest {
 
             comptes.deconnecter()
 
-            assertFalse(requetes.isEmpty()) // Le serveur a bien été prévenu, ou on a essayé
+            assertTrue("/auth/v1/logout" in requetes) // Le serveur a bien été prévenu, ou on a essayé
             assertNull(sessions.loadSession())
             assertNull(client.auth.currentSessionOrNull())
         }
@@ -358,9 +384,11 @@ class ComptesTest {
         lenteur.complete()
 
         withTimeout(5_000) {
-            essai.join()
             while ("/auth/v1/logout" !in requetes || sessions.loadSession() != null) delay(10)
         }
+        delay(200) // La réponse à l'essai est arrivée : elle ne rouvre rien
+        essai.cancelAndJoin()
+        assertNull(sessions.loadSession())
         assertNull(client.auth.currentSessionOrNull())
     }
 
@@ -369,7 +397,7 @@ class ComptesTest {
         enregistrerSession(expireDans = 3600.seconds)
         val lecture = Job()
         val suite = Job()
-        val app = Comptes(creerClient(lireSession = true, stockage = object : SessionManager by sessions {
+        val app = comptesDe(creerClient(lireSession = true, stockage = object : SessionManager by sessions {
             override suspend fun saveSession(session: UserSession) {
                 lecture.complete()
                 suite.join()
@@ -405,9 +433,77 @@ class ComptesTest {
         reponse = 200 to """{"access_token":"jeton","refresh_token":"r","expires_in":3600,"token_type":"bearer"}"""
 
         withTimeout(5_000) {
-            boucle.join()
             while ("/auth/v1/logout" !in requetes || sessions.loadSession() != null) delay(10)
         }
+        delay(200) // Plusieurs essais de la boucle : elle ne rouvre rien
+        boucle.cancelAndJoin()
+        assertNull(sessions.loadSession())
         assertNull(client.auth.currentSessionOrNull())
+    }
+
+    /** Un autre compte se connecte, puis la bibliothèque continue d'essayer l'ancienne session. */
+    private suspend fun verifierQueLAutreCompteReste(app: SupabaseClient, suite: () -> Unit) {
+        reponseConnexion = 200 to
+            """{"access_token":"autre-jeton","refresh_token":"autre","expires_in":3600,"token_type":"bearer"}"""
+        comptesDe(app).connecter("kofi@exemple.invalid", motDePasse)
+        delay(200) // Quelques essais pendant la coupure
+        suite()
+
+        repeat(50) {
+            assertEquals("autre", sessions.loadSession()?.refreshToken)
+            assertEquals("autre-jeton", app.auth.currentAccessTokenOrNull())
+            delay(10)
+        }
+    }
+
+    @Test
+    fun `une session fermee hors ligne ne remplace pas le compte connecte ensuite`() = runBlocking<Unit> {
+        // Au retour du réseau, le serveur renouvelle l'ancienne session, ou la refuse
+        listOf(renouvellement, refus(400, "refresh_token_not_found")).forEachIndexed { i, retour ->
+            reponse = null
+            enregistrerSession(expireDans = (-60).seconds, rafraichissement = "ferme-$i")
+            val app = lancerApp()
+            comptesDe(app).attendre(EtatSession.HORS_LIGNE)
+            comptesDe(app).deconnecter()
+
+            verifierQueLAutreCompteReste(app) { reponse = retour }
+        }
+    }
+
+    @Test
+    fun `une session fermee pendant son renouvellement ne remplace pas le compte connecte ensuite`() = runBlocking<Unit> {
+        listOf(renouvellement, refus(400, "refresh_token_not_found"), null).forEachIndexed { i, retour ->
+            reponse = null
+            enregistrerSession(expireDans = (-60).seconds, rafraichissement = "ferme-$i")
+            val app = creerClient(lireSession = true, delaiRequete = 10.seconds)
+            comptesDe(app).attendre(EtatSession.HORS_LIGNE)
+            val reseauLent = Job()
+            lenteur = reseauLent
+            requetes.clear()
+            withTimeout(5_000) { while (requetes.isEmpty()) delay(5) } // La boucle attend une réponse
+            comptesDe(app).deconnecter()
+            lenteur = Job().apply { complete() }
+
+            verifierQueLAutreCompteReste(app) {
+                reponse = retour
+                reseauLent.complete()
+            }
+        }
+    }
+
+    @Test
+    fun `une ancienne boucle ne remplace pas le compte connecte apres Reessayer`() = runBlocking<Unit> {
+        listOf(renouvellement, refus(400, "refresh_token_not_found")).forEachIndexed { i, retour ->
+            reponse = null
+            enregistrerSession(expireDans = (-60).seconds, rafraichissement = "ferme-$i")
+            val app = lancerApp()
+            comptesDe(app).attendre(EtatSession.HORS_LIGNE)
+            // « Réessayer » ouvre une nouvelle session, mais la bibliothèque essaie encore l'ancienne
+            enregistrerSession(expireDans = 3600.seconds, rafraichissement = "nouvelle-$i")
+            app.auth.importSession(sessions.loadSession()!!)
+            comptesDe(app).deconnecter()
+
+            verifierQueLAutreCompteReste(app) { reponse = retour }
+        }
     }
 }
