@@ -1,14 +1,13 @@
 package com.adam.pertepiece
 
+import android.content.Context
 import android.content.Intent
+import android.content.pm.ResolveInfo
 import android.net.Uri
-import android.os.Process
-import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.jan.supabase.logging.LogLevel
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -17,18 +16,11 @@ import org.junit.runner.RunWith
 class JournauxTest {
 
     @Test
-    fun leLienRecuNEstPasNoteDansLesLogs() {
-        val jeton = "jeton-fictif-${System.nanoTime()}"
-        val lien = Uri.parse("pertepiece://login-callback?code=$jeton#access_token=$jeton")
+    fun aucunEcranNeRecoitLeLienDeLEmail() {
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        val lien = Intent(Intent.ACTION_VIEW, Uri.parse("pertepiece://login-callback#access_token=jeton-fictif"))
 
-        ActivityScenario.launch<ResetPasswordActivity>(
-            Intent(ApplicationProvider.getApplicationContext(), ResetPasswordActivity::class.java).setData(lien)
-        ).use { scenario -> scenario.onActivity { } }
-
-        val journal = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "--pid=${Process.myPid()}"))
-            .inputStream.bufferedReader().readText()
-        assertFalse("Journal vide : le test ne prouverait rien", journal.isBlank())
-        assertFalse(journal.contains(jeton))
+        assertEquals(emptyList<ResolveInfo>(), app.packageManager.queryIntentActivities(lien.setPackage(app.packageName), 0))
     }
 
     @Test
