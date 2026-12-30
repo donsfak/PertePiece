@@ -18,7 +18,7 @@
             android:layout_height="100dp"
             android:layout_marginTop="48dp"
             android:src="@drawable/app_icon"
-            android:contentDescription="App Logo"
+            android:contentDescription="Logo de l'application"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Login"
+            android:text="Connexion"
             android:textColor="@color/brand_blue"
             android:textSize="28sp"
             android:textStyle="bold"
@@ -59,7 +59,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Email Address"
+                    android:text="Adresse email"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:layout_marginBottom="8dp" />
@@ -78,7 +78,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:background="@drawable/bg_input_light"
-                        android:hint="Enter your email"
+                        android:hint="Entrez votre email"
                         android:textColorHint="@color/text_hint"
                         android:textColor="@color/text_primary"
                         android:inputType="textEmailAddress"
@@ -90,7 +90,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Password"
+                    android:text="Mot de passe"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:layout_marginBottom="8dp" />
@@ -111,7 +111,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:background="@drawable/bg_input_light"
-                        android:hint="Enter your password"
+                        android:hint="Entrez votre mot de passe"
                         android:textColorHint="@color/text_hint"
                         android:textColor="@color/text_primary"
                         android:inputType="textPassword"
@@ -129,22 +129,20 @@
 
                     <CheckBox
                         android:id="@+id/cbRemember"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="Remember me"
+                        android:layout_weight="1"
+                        android:text="Retenir mon email"
                         android:textColor="@color/text_secondary"
                         android:buttonTint="@color/brand_blue" />
 
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_weight="1" />
-
                     <TextView
                         android:id="@+id/tvForgotPassword"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="Forgot Password?"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:text="Mot de passe oublié&#160;?"
                         android:textColor="@color/brand_blue"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -154,7 +152,7 @@
                     android:id="@+id/btnLogin"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
-                    android:text="Login"
+                    android:text="Se connecter"
                     android:textAllCaps="false"
                     android:textSize="16sp"
                     android:textStyle="bold"
@@ -182,14 +180,14 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Don't have an account? "
+                android:text="Pas encore de compte ? "
                 android:textColor="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tvSignUpLink"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Register"
+                android:text="S'inscrire"
                 android:textStyle="bold"
                 android:textColor="@color/brand_blue" />
         </LinearLayout>

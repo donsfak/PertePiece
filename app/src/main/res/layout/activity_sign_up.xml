@@ -18,7 +18,7 @@
             android:layout_height="100dp"
             android:layout_marginTop="32dp"
             android:src="@drawable/app_icon"
-            android:contentDescription="App Logo"
+            android:contentDescription="Logo de l'application"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Sign Up"
+            android:text="Inscription"
             android:textColor="@color/brand_blue"
             android:textSize="28sp"
             android:textStyle="bold"
@@ -59,7 +59,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Full Name"
+                    android:text="Nom complet"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:layout_marginBottom="8dp" />
@@ -78,7 +78,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:background="@drawable/bg_input_light"
-                        android:hint="Enter your full name"
+                        android:hint="Entrez votre nom complet"
                         android:textColorHint="@color/text_hint"
                         android:textColor="@color/text_primary"
                         android:inputType="textPersonName"
@@ -90,7 +90,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Email Address"
+                    android:text="Adresse email"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:layout_marginBottom="8dp" />
@@ -109,7 +109,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:background="@drawable/bg_input_light"
-                        android:hint="Enter your email"
+                        android:hint="Entrez votre email"
                         android:textColorHint="@color/text_hint"
                         android:textColor="@color/text_primary"
                         android:inputType="textEmailAddress"
@@ -121,7 +121,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Password"
+                    android:text="Mot de passe"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:layout_marginBottom="8dp" />
@@ -142,7 +142,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:background="@drawable/bg_input_light"
-                        android:hint="Create a password"
+                        android:hint="Créez un mot de passe"
                         android:textColorHint="@color/text_hint"
                         android:textColor="@color/text_primary"
                         android:inputType="textPassword"
@@ -155,7 +155,7 @@
                     android:id="@+id/cbPolicy"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="I agree with privacy and policy"
+                    android:text="J'accepte la politique de confidentialité"
                     android:textColor="@color/text_secondary"
                     android:buttonTint="@color/brand_blue"
                     android:layout_marginBottom="24dp" />
@@ -165,7 +165,7 @@
                     android:id="@+id/btnSignUp"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
-                    android:text="Sign Up"
+                    android:text="S'inscrire"
                     android:textAllCaps="false"
                     android:textSize="16sp"
                     android:textStyle="bold"
@@ -193,14 +193,14 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Already have an account? "
+                android:text="Déjà un compte ? "
                 android:textColor="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tvLoginLink"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Log in"
+                android:text="Se connecter"
                 android:textStyle="bold"
                 android:textColor="@color/brand_blue" />
         </LinearLayout>
