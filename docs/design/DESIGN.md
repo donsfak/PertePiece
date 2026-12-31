@@ -85,7 +85,7 @@ Une rejetée est **remplacée** dès que le citoyen a créé une déclaration pl
 - **Bonjour** : le nom complet du profil. Ne devine pas le prénom.
 - **Liste vide** : dessin des pièces, « Vous n'avez aucune déclaration. » comme titre, et le gros bouton.
 - **Hors ligne et chargement** : garde les messages et « Réessayer » actuels, dans le nouveau style, au-dessus de la liste. « Réessayer » est amené à l'écran s'il est plus bas ou plus haut. Aucun titre avant le premier chargement réussi : une liste pas encore lue n'est pas une liste vide.
-- **Recherche** : le bouton rond ouvre le champ sur place, et devient une croix qui le vide et le ferme. Elle reste active quand la liste est relue.
+- **Recherche** : le bouton rond ouvre le champ sur place, et devient une croix qui le vide et le ferme. Elle reste active quand la liste est relue, et ignore les majuscules et les accents.
 - **Défilement** : l'en-tête bleu de l'accueil défile avec la liste, le gros bouton reste en bas. Il disparaît tant que le clavier est ouvert : sur un petit écran, il couvrirait les résultats.
 - **Dossier en attente** : « Votre déclaration est bien reçue », avec « Modifier », « Je l'ai retrouvé » et « Supprimer ».
 - **Dossier validé** : « Votre déclaration est validée », les trois étapes remplies, et le rappel que ce n'est pas un document officiel.

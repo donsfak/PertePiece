@@ -1,5 +1,7 @@
 package com.adam.pertepiece
 
+import java.text.Normalizer
+
 /** Une ligne de la liste. [remplacee] : une déclaration plus récente existe pour le même type de pièce. */
 data class LigneAccueil(val declaration: Declaration, val remplacee: Boolean) {
 
@@ -38,6 +40,10 @@ fun titreAccueil(lignes: List<LigneAccueil>): TitreAccueil {
         ?: TitreAccueil(null, if (lignes.isEmpty()) "Vous n'avez aucune déclaration." else "Tout est à jour.")
 }
 
+/** NFD sépare chaque lettre de son accent, qu'il suffit alors de retirer. */
+private fun String.sansAccents() =
+    Normalizer.normalize(this, Normalizer.Form.NFD).filterNot { it.category == CharCategory.NON_SPACING_MARK }
+
 /** Ce que montre l'accueil. La recherche s'applique à toute liste lue, même après elle : la relire ne l'efface pas. */
 class EtatAccueil {
 
@@ -49,9 +55,9 @@ class EtatAccueil {
 
     val visibles: List<LigneAccueil>
         get() {
-            val cherche = recherche.trim()
-            return lignes.orEmpty().filter {
-                it.declaration.piece.nom.contains(cherche, ignoreCase = true) || it.lieu.contains(cherche, ignoreCase = true)
+            val cherche = recherche.trim().sansAccents()
+            return lignes.orEmpty().filter { ligne ->
+                listOf(ligne.declaration.piece.nom, ligne.lieu).any { it.sansAccents().contains(cherche, ignoreCase = true) }
             }
         }
 

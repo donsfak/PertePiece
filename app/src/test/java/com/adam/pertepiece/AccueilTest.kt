@@ -155,6 +155,27 @@ class AccueilTest {
     }
 
     @Test
+    fun `la recherche ignore les accents, dans les deux sens`() {
+        val accueil = EtatAccueil()
+        accueil.charger(
+            listOf(
+                declaration(1, "EN_ATTENTE", "Cocody"), declaration(2, "EN_ATTENTE", "Angré"),
+                declaration(3, "EN_ATTENTE", "angre"), declaration(5, "EN_ATTENTE", "Bouaké")
+            )
+        )
+
+        mapOf(
+            "identite" to listOf("Cocody"), "IDENTITÉ" to listOf("Cocody"), "piece" to listOf("Bouaké"),
+            "Angré" to listOf("Angré", "angre"), "angre" to listOf("Angré", "angre"),
+            "Angre\u0301" to listOf("Angré", "angre"), // Accent saisi à part, comme le font certains claviers
+            "Bouake" to listOf("Bouaké"), "Angrz" to emptyList()
+        ).forEach { (texte, attendus) ->
+            accueil.recherche = texte
+            assertEquals("« $texte »", attendus, accueil.lieux())
+        }
+    }
+
+    @Test
     fun `chercher ne change ni le titre, ni les rejets a refaire`() {
         val accueil = EtatAccueil()
         accueil.charger(listOf(declaration(2, "EN_ATTENTE", "Cocody"), declaration(2, "REJETEE", "Plateau")))
