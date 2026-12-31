@@ -38,7 +38,8 @@
         <activity
             android:name=".DeclarationFormActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.PertePiece.Clair.HautBlanc" />
         <activity
             android:name=".DeclarationDetailsActivity"
             android:exported="false" />

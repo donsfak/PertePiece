@@ -46,7 +46,8 @@ Le dashboard (`pertepiece-admin/`) n'accepte que les comptes `ADMIN` et ne crée
 | `MainActivity`, `DeclarationAdapter` | Écran de lancement : liste des déclarations, ou connexion sans session |
 | `Accueil` | Titre de l'accueil, contenu d'une ligne et recherche |
 | `TypePiece` | Nom et dessins de chaque type de pièce |
-| `DeclarationFormActivity`, `DocumentType` | Nouvelle déclaration |
+| `DeclarationFormActivity` | Formulaire, en création et en modification |
+| `Formulaire`, `EtatFormulaire` | Champs obligatoires et saisie changée ; photo choisie et envoi en cours, gardés si Android recrée l'écran |
 | `PreparationPhoto`, `PhotosDeclarations`, `LienPhotoInterceptor` | Préparation, envoi et affichage des photos |
 | `DepotDeclarations` | Enregistrement et suppression d'une déclaration avec sa photo |
 | `DeclarationDetailsActivity` | Détail d'une déclaration |

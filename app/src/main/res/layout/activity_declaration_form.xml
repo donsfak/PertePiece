@@ -1,223 +1,303 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/white">
 
-    <View
-        android:id="@+id/headerView"
+    <LinearLayout
+        android:id="@+id/panneau"
+        style="@style/Widget.PertePiece.Panneau"
         android:layout_width="match_parent"
-        android:layout_height="220dp"
-        android:background="@color/primary"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/tvHeaderTitle"
-        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Nouvelle Déclaration"
-        android:textColor="@color/on_primary"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="48dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:paddingTop="26dp">
 
-    <TextView
-        android:id="@+id/tvHeaderSubtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Remplissez les détails ci-dessous"
-        android:textColor="#B0BEC5"
-        android:textSize="14sp"
-        android:layout_marginTop="4dp"
-        app:layout_constraintStart_toStartOf="@+id/tvHeaderTitle"
-        app:layout_constraintTop_toBottomOf="@+id/tvHeaderTitle" />
+        <!-- Marge négative : le dessin du bouton, plus petit que sa zone, s'aligne sur les champs -->
+        <ImageButton
+            android:id="@+id/btnRetour"
+            style="@style/Widget.PertePiece.BoutonRond.Clair"
+            android:layout_marginStart="-2dp"
+            android:contentDescription="Retour"
+            android:src="@drawable/ic_retour"
+            app:tint="@color/marque" />
 
-    <ImageButton
-        android:id="@+id/btnBack"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="48dp"
-        android:layout_marginEnd="24dp"
-        android:background="@drawable/bg_input_field"
-        android:backgroundTint="#30FFFFFF"
-        android:padding="8dp"
-        android:src="@android:drawable/ic_menu_close_clear_cancel"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="@color/on_primary" />
-
-
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="24dp"
-        android:fillViewport="true"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvHeaderSubtitle">
-
-        <LinearLayout
+        <!-- Avant Android 9, un champ prendrait le focus à l'ouverture, et la page défilerait jusqu'à lui -->
+        <TextView
+            android:id="@+id/tvTitre"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="40dp">
+            android:layout_marginTop="16dp"
+            android:accessibilityHeading="true"
+            android:breakStrategy="balanced"
+            android:focusableInTouchMode="true"
+            android:text="Quelle pièce avez-vous perdue&#160;?"
+            android:textAppearance="@style/TextAppearance.PertePiece.Titre"
+            tools:targetApi="p" />
 
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@color/surface">
+        <!-- En modification seulement : en création, le titre le dit déjà -->
+        <TextView
+            android:id="@+id/tvPiece"
+            style="@style/Widget.PertePiece.Etiquette"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="-8dp"
+            android:text="Pièce perdue"
+            android:visibility="gone" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+        <!-- Les noms viennent de TypePiece ; les colonnes, de la place disponible. Ici et pour la date et le lieu,
+             les marges des cases compensent celles des bords -->
+        <GridLayout
+            android:id="@+id/grillePieces"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="-5dp"
+            android:layout_marginTop="15dp"
+            android:layout_marginEnd="-5dp"
+            android:layout_marginBottom="-5dp"
+            android:columnCount="2">
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/tuileCarte"
+                style="@style/Widget.PertePiece.Tuile"
+                android:backgroundTint="@color/piece_carte"
+                android:textColor="@color/sur_piece_carte"
+                tools:text="Carte d'identité" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/tuilePasseport"
+                style="@style/Widget.PertePiece.Tuile"
+                android:backgroundTint="@color/piece_passeport"
+                android:theme="@style/ThemeOverlay.PertePiece.SurFonce"
+                android:textColor="@color/white"
+                tools:text="Passeport" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/tuilePermis"
+                style="@style/Widget.PertePiece.Tuile"
+                android:backgroundTint="@color/piece_permis"
+                android:textColor="@color/sur_piece_permis"
+                tools:text="Permis de conduire" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/tuileExtrait"
+                style="@style/Widget.PertePiece.Tuile"
+                android:backgroundTint="@color/piece_extrait"
+                android:theme="@style/ThemeOverlay.PertePiece.SurFonce"
+                android:textColor="@color/white"
+                tools:text="Extrait de naissance" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/tuileAutre"
+                style="@style/Widget.PertePiece.Tuile"
+                android:backgroundTint="@color/piece_autre"
+                android:textColor="@color/texte"
+                tools:text="Autre pièce" />
+        </GridLayout>
+
+        <GridLayout
+            android:id="@+id/grilleDateLieu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="-6dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="-6dp"
+            android:layout_marginBottom="-10dp"
+            android:columnCount="2">
+
+            <LinearLayout android:orientation="vertical">
+
+                <TextView
+                    style="@style/Widget.PertePiece.Etiquette"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="24dp">
+                    android:labelFor="@+id/inputDate"
+                    android:text="Date de la perte" />
 
-                    <TextView
-                        android:text="Type de Document"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:layout_marginBottom="8dp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.PertePiece.Champ"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
 
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:background="@drawable/bg_input_field">
-                        <Spinner
-                            android:id="@+id/spinnerDocType"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="@null"/>
-                        <ImageView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:src="@android:drawable/arrow_down_float"
-                            android:layout_gravity="end|center_vertical"
-                            app:tint="@color/text_secondary"/>
-                    </FrameLayout>
-
-                    <TextView
-                        android:text="Date de l'incident"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:layout_marginTop="20dp"
-                        android:layout_marginBottom="8dp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
-
-                    <EditText
+                    <!-- Un appui ouvre le calendrier -->
+                    <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/inputDate"
+                        style="@style/Widget.PertePiece.Saisie"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:background="@drawable/bg_input_field"
-                        android:hint="JJ/MM/AAAA"
-                        android:inputType="none"
-                        android:focusable="false"
+                        android:layout_height="wrap_content"
                         android:clickable="true"
                         android:cursorVisible="false"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_hint"/>
+                        android:focusableInTouchMode="false"
+                        android:hint="JJ/MM/AAAA"
+                        android:inputType="none" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
-                    <TextView
-                        android:text="Lieu"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:layout_marginTop="20dp"
-                        android:layout_marginBottom="8dp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
+            <LinearLayout android:orientation="vertical">
 
-                    <EditText
+                <TextView
+                    style="@style/Widget.PertePiece.Etiquette"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/inputLocation"
+                    android:text="Lieu" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.PertePiece.Champ"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/inputLocation"
+                        style="@style/Widget.PertePiece.Saisie"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:background="@drawable/bg_input_field"
-                        android:hint="Ex: Plateau, Abidjan"
-                        android:inputType="textCapSentences"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_hint"/>
+                        android:layout_height="wrap_content"
+                        android:hint="Plateau"
+                        android:inputType="textCapSentences" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </GridLayout>
 
-                    <TextView
-                        android:text="Description"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:layout_marginTop="20dp"
-                        android:layout_marginBottom="8dp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
+        <TextView
+            style="@style/Widget.PertePiece.Etiquette"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:labelFor="@+id/inputDescription"
+            android:text="Que s'est-il passé&#160;?" />
 
-                    <EditText
-                        android:id="@+id/inputDescription"
-                        android:layout_width="match_parent"
-                        android:layout_height="120dp"
-                        android:background="@drawable/bg_input_field"
-                        android:gravity="top|start"
-                        android:hint="Détails supplémentaires..."
-                        android:inputType="textMultiLine"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_hint"/>
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.PertePiece.Champ"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-                    <TextView
-                        android:text="Photo (Optionnel)"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:layout_marginTop="24dp"
-                        android:layout_marginBottom="8dp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
-
-                    <ImageView
-                        android:id="@+id/ivPreview"
-                        android:layout_width="match_parent"
-                        android:layout_height="180dp"
-                        android:scaleType="centerCrop"
-                        android:visibility="gone"
-                        android:layout_marginBottom="12dp"/>
-
-                    <Button
-                        android:id="@+id/btnSelectImage"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:backgroundTint="#E1E5EA"
-                        android:elevation="02dp"
-                        android:stateListAnimator="@null"
-                        android:text="Choisir une image"
-                        android:textColor="@color/primary"
-                        android:textStyle="bold"
-                        app:cornerRadius="12dp"
-                        app:icon="@android:drawable/ic_menu_camera"
-                        app:iconGravity="textStart"
-                        app:iconTint="@color/primary" />
-
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <Button
-                android:id="@+id/btnSubmit"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/inputDescription"
+                style="@style/Widget.PertePiece.Saisie"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginTop="32dp"
-                android:text="Publier la déclaration"
-                android:textColor="@color/on_secondary"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:backgroundTint="@color/secondary"
-                app:cornerRadius="30dp"
-                android:elevation="6dp"/>
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:hint="Facultatif"
+                android:inputType="textCapSentences|textMultiLine"
+                android:minHeight="104dp"
+                android:paddingVertical="16dp"
+                app:lineHeight="24sp" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="40dp"/>
+        <LinearLayout
+            android:id="@+id/btnAjouterPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/fond_ajout_photo"
+            android:gravity="center_vertical"
+            android:minHeight="84dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="12dp">
 
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_photo" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvAjouterPhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:text="Ajouter une photo"
+                    android:textAppearance="@style/TextAppearance.PertePiece.Lien"
+                    android:textColor="@color/texte"
+                    android:textSize="17sp" />
+
+                <TextView
+                    android:id="@+id/tvAidePhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Facultatif, visible par vous et l'agent"
+                    android:textAppearance="@style/TextAppearance.PertePiece.Aide"
+                    android:textSize="15sp" />
+            </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- Entière, jamais recadrée : le citoyen vérifie qu'elle est lisible -->
+        <ImageView
+            android:id="@+id/apercuPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:adjustViewBounds="true"
+            android:background="@drawable/fond_encart_doux"
+            android:contentDescription="Photo choisie"
+            android:maxHeight="320dp"
+            android:minHeight="84dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvPhotoIndisponible"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/fond_encart_doux"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="18dp"
+            android:text="Votre photo est enregistrée, mais elle ne peut pas être affichée pour le moment."
+            android:textAppearance="@style/TextAppearance.PertePiece.Texte"
+            android:visibility="gone" />
+
+        <!-- Les deux boutons passent à la ligne si la place manque -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/boutonsPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnChangerPhoto"
+                style="@style/Widget.PertePiece.BoutonDoux"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Changer" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRetirerPhoto"
+                style="@style/Widget.PertePiece.BoutonDoux"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Retirer" />
+
+            <androidx.constraintlayout.helper.widget.Flow
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:constraint_referenced_ids="btnChangerPhoto,btnRetirerPhoto"
+                app:flow_horizontalBias="0"
+                app:flow_horizontalGap="10dp"
+                app:flow_horizontalStyle="packed"
+                app:flow_verticalGap="10dp"
+                app:flow_wrapMode="chain"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEnvoyer"
+            style="@style/Widget.PertePiece.GrosBouton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityLiveRegion="polite"
+            android:text="Envoyer ma déclaration" />
+    </LinearLayout>
+</ScrollView>

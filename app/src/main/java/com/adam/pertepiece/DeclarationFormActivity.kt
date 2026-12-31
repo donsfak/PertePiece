@@ -1,184 +1,323 @@
 package com.adam.pertepiece
 
 import android.app.DatePickerDialog
+import android.content.res.Configuration
+import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
-import android.widget.ArrayAdapter
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
-import android.widget.ImageButton
+import android.widget.GridLayout
 import android.widget.ImageView
-import android.widget.Spinner
+import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.children
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import coil.dispose
 import coil.load
-import io.github.jan.supabase.gotrue.auth
-import kotlinx.coroutines.CancellationException
+import com.adam.pertepiece.EtatFormulaire.Occupation
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import java.nio.ByteBuffer
 import java.time.LocalDate
-import java.util.UUID
 
+/** Crée une déclaration ou, avec EDIT_DECLARATION_JSON, en modifie une. */
 class DeclarationFormActivity : AppCompatActivity() {
 
-    private var declarationIdToEdit: String? = null
+    internal val etat: EtatFormulaire by viewModels()
 
-    /** Un seul id par formulaire, gardé d'un essai à l'autre : un nouvel essai ne crée pas de doublon. */
-    internal lateinit var idCreation: String
+    /** `null` pour une création. */
+    private var aModifier: Declaration? = null
 
-    // Variables pour l'image
-    private var photoPreparee: ByteArray? = null
-    private lateinit var ivPreview: ImageView
-    private lateinit var btnSubmit: Button
-    private lateinit var btnSelectImage: Button
+    /** Ce que montrait le formulaire à l'ouverture, même si Android a recréé l'écran depuis. */
+    private var saisieDeDepart = Saisie()
+
+    private lateinit var tuiles: Map<TypePiece, RadioButton>
+    private lateinit var inputDate: EditText
+    private lateinit var inputLocation: EditText
+    private lateinit var inputDescription: EditText
+
+    /** Ce que montre l'aperçu, pour ne pas le recharger à chaque changement d'état. */
+    private var photoAffichee: Any? = null
 
     // Le sélecteur d'image (Galerie)
-    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null) choisirPhoto(uri)
+    private val galerie = registerForActivityResult(ActivityResultContracts.GetContent()) { adresse: Uri? ->
+        if (adresse != null) etat.choisirPhoto(adresse)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_declaration_form)
-        idCreation = savedInstanceState?.getString(ID_CREATION) ?: UUID.randomUUID().toString()
+        ecarterDesBarres(findViewById(R.id.panneau), haut = R.color.white)
 
-        // 1. Liaison des éléments visuels
-        val spinner = findViewById<Spinner>(R.id.spinnerDocType)
-        val inputDate = findViewById<EditText>(R.id.inputDate)
-        val inputLocation = findViewById<EditText>(R.id.inputLocation)
-        val inputDescription = findViewById<EditText>(R.id.inputDescription)
-        btnSubmit = findViewById<Button>(R.id.btnSubmit)
-        val headerTitle = findViewById<TextView>(R.id.tvHeaderTitle)
-        btnSelectImage = findViewById<Button>(R.id.btnSelectImage)
-        val btnBack = findViewById<ImageButton>(R.id.btnBack)
+        inputDate = findViewById(R.id.inputDate)
+        inputLocation = findViewById(R.id.inputLocation)
+        inputDescription = findViewById(R.id.inputDescription)
+        preparerTuiles()
+        repartirEnColonnes(resources.configuration)
 
-        ivPreview = findViewById(R.id.ivPreview)
+        // 1. Création ou modification
+        intent.getStringExtra("EDIT_DECLARATION_JSON")?.let { remplir(Json.decodeFromString(it)) }
 
+        // 2. Actions
+        findViewById<View>(R.id.apercuPhoto).clipToOutline = true // En XML, l'attribut n'existe qu'à partir d'Android 12
         inputDate.setOnClickListener { creerCalendrier(inputDate).show() }
-
-        // 2. Remplir le menu déroulant
-        val docTypes = listOf(
-            DocumentType(1, "Carte Nationale d'Identité"),
-            DocumentType(2, "Passeport Biométrique"),
-            DocumentType(3, "Permis de Conduire"),
-            DocumentType(4, "Extrait de Naissance"),
-            DocumentType(5, "Autre Document")
-        )
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, docTypes)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinner.adapter = adapter
-
-        // Action bouton retour
-        btnBack.setOnClickListener {
-            finish()
+        listOf(R.id.btnAjouterPhoto, R.id.btnChangerPhoto).forEach { id ->
+            findViewById<View>(id).setOnClickListener { galerie.launch("image/*") }
         }
+        findViewById<View>(R.id.btnRetirerPhoto).setOnClickListener { etat.retirerPhoto() }
+        findViewById<View>(R.id.btnEnvoyer).setOnClickListener { envoyer() }
+        findViewById<View>(R.id.btnRetour).setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        onBackPressedDispatcher.addCallback(this) { quitter() }
 
-        // 3. CHECK EDIT MODE (Mode Modification)
-        val editJson = intent.getStringExtra("EDIT_DECLARATION_JSON")
-        if (editJson != null) {
-            val declaration = Json.decodeFromString<Declaration>(editJson)
-            declarationIdToEdit = declaration.id
-
-            // Remplir les champs
-            inputDate.setText(dateAffichee(declaration.incidentDate))
-            inputLocation.setText(declaration.incidentLocation)
-            inputDescription.setText(declaration.description)
-
-            // Sélectionner le spinner
-            val index = docTypes.indexOfFirst { it.id == declaration.documentTypeId }
-            if (index >= 0) spinner.setSelection(index)
-
-            // Changement des textes
-            btnSubmit.text = "Mettre à jour"
-            headerTitle.text = "Modifier la Déclaration"
+        // 3. Photo et envoi
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { etat.affichage.collect(::afficher) }
         }
+    }
 
-        // Android a fermé puis rouvert l'écran : les champs reviennent, pas la photo. Envoyée sans elle,
-        // la déclaration perdrait celle d'un premier essai déjà enregistré.
-        if (savedInstanceState?.getBoolean(PHOTO_CHOISIE) == true) {
-            Toast.makeText(this, "Choisissez votre photo à nouveau.", Toast.LENGTH_LONG).show()
-        }
+    /** Une rotation ne recrée pas l'écran (voir le manifeste) : la place disponible change quand même. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        repartirEnColonnes(newConfig)
+    }
 
-        // 4. Clic sur "Ajouter une photo"
-        btnSelectImage.setOnClickListener {
-            pickImage.launch("image/*") // Ouvre la galerie
-        }
-
-        // 5. Gestion du clic sur "Soumettre" (Upload + Save)
-        btnSubmit.setOnClickListener {
-            val selectedDoc = spinner.selectedItem as DocumentType
-            val dateStr = inputDate.text.toString()
-            val locationStr = inputLocation.text.toString()
-            val descriptionStr = inputDescription.text.toString()
-
-            if (locationStr.isNotBlank()) {
-                val formattedDate = datePourBase(dateStr)
-                if (formattedDate == null) {
-                    Toast.makeText(this, "Format de date invalide (JJ/MM/AAAA)", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-
-                val user = SupabaseClient.client.auth.currentUserOrNull()
-                if (user == null) {
-                    lifecycleScope.launch {
-                        val message = if (SupabaseClient.comptes.utilisateur() == null) {
-                            "Votre session a expiré. Reconnectez-vous."
-                        } else { // Session expirée pas encore renouvelée, faute de réseau
-                            "Enregistrement impossible. Vérifiez votre connexion puis réessayez."
-                        }
-                        Toast.makeText(this@DeclarationFormActivity, message, Toast.LENGTH_LONG).show()
-                    }
-                    return@setOnClickListener
-                }
-
-                // On lance le processus (Photo -> Database)
-                bloquerBoutons(true) // Évite un double envoi
-                lifecycleScope.launch {
-                    try {
-                        val creation = declarationIdToEdit == null
-                        val declaration = Declaration(
-                            id = declarationIdToEdit ?: idCreation,
-                            userId = user.id,
-                            documentTypeId = selectedDoc.id,
-                            incidentDate = formattedDate,
-                            incidentLocation = locationStr,
-                            description = descriptionStr,
-                            status = "EN_ATTENTE" // Ignoré en modification
-                        )
-                        val ancienneEffacee =
-                            if (creation) SupabaseClient.declarations.creer(declaration, photoPreparee)
-                            else SupabaseClient.declarations.modifier(declaration, photoPreparee)
-                        val message = when {
-                            !ancienneEffacee -> "Déclaration mise à jour, mais l'ancienne photo n'a pas pu être effacée."
-                            !creation -> "Déclaration mise à jour !"
-                            else -> "Déclaration enregistrée !"
-                        }
-                        Toast.makeText(this@DeclarationFormActivity, message, Toast.LENGTH_LONG).show()
-                        finish() // Ferme l'écran
-                    } catch (e: CancellationException) {
-                        throw e // Écran quitté : rien à afficher
-                    } catch (e: Exception) {
-                        val message = messagePour(e, "Enregistrement impossible. Vérifiez votre connexion puis réessayez.")
-                        Toast.makeText(this@DeclarationFormActivity, message, Toast.LENGTH_LONG).show()
-                        journaliser("Enregistrement d'une déclaration", e)
-                        bloquerBoutons(false)
-                    }
-                }
-            } else {
-                Toast.makeText(this, "Le lieu est obligatoire", Toast.LENGTH_SHORT).show()
+    /** Un seul choix à la fois. La coche le montre : le bord jaune se voit mal sur une tuile claire. */
+    private fun preparerTuiles() {
+        tuiles = mapOf(
+            TypePiece.CARTE_IDENTITE to R.id.tuileCarte,
+            TypePiece.PASSEPORT to R.id.tuilePasseport,
+            TypePiece.PERMIS to R.id.tuilePermis,
+            TypePiece.EXTRAIT_NAISSANCE to R.id.tuileExtrait,
+            TypePiece.AUTRE to R.id.tuileAutre
+        ).mapValues { (_, id) -> findViewById(id) }
+        tuiles.forEach { (piece, tuile) ->
+            tuile.text = piece.nom
+            tuile.setOnCheckedChangeListener { _, choisie ->
+                val coche = if (choisie) R.drawable.ic_piece_choisie else 0
+                tuile.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, coche, 0)
+                if (choisie) tuiles.values.filter { it !== tuile }.forEach { it.isChecked = false }
             }
         }
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putString(ID_CREATION, idCreation)
-        outState.putBoolean(PHOTO_CHOISIE, photoPreparee != null)
+    private fun repartirEnColonnes(reglages: Configuration) {
+        val colonnes = colonnesDuFormulaire(reglages.screenWidthDp, reglages.fontScale)
+        val densite = resources.displayMetrics.density
+
+        fun repartir(grille: GridLayout, cote: Int, hauteur: Int) {
+            val cases = grille.children.toList()
+            fun occuper(case: View, largeur: Int) = case.updateLayoutParams<GridLayout.LayoutParams> {
+                width = 0
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                rowSpec = GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL) // Même hauteur que sa voisine
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, largeur, GridLayout.FILL, 1f)
+                val x = (cote * densite).toInt()
+                val y = (hauteur * densite).toInt()
+                setMargins(x, y, x, y)
+            }
+            // GridLayout refuse un nombre de colonnes plus petit que ses cases
+            cases.forEach { occuper(it, largeur = 1) }
+            grille.columnCount = colonnes
+            // Une case seule sur sa ligne la remplit
+            if (cases.size % colonnes != 0) occuper(cases.last(), largeur = colonnes)
+        }
+        repartir(findViewById(R.id.grillePieces), cote = 5, hauteur = 5)
+        repartir(findViewById(R.id.grilleDateLieu), cote = 6, hauteur = 10)
+    }
+
+    private fun remplir(declaration: Declaration) {
+        aModifier = declaration
+        saisieDeDepart = Saisie.de(declaration).also {
+            tuiles[it.piece]?.isChecked = true
+            inputDate.setText(it.date)
+            inputLocation.setText(it.lieu)
+            inputDescription.setText(it.description)
+        }
+        findViewById<TextView>(R.id.tvTitre).text = "Modifiez votre déclaration"
+        findViewById<View>(R.id.tvPiece).isVisible = true
+    }
+
+    private fun saisie() = Saisie(
+        piece = tuiles.entries.find { it.value.isChecked }?.key,
+        date = inputDate.text.toString(),
+        lieu = inputLocation.text.toString(),
+        description = inputDescription.text.toString()
+    )
+
+    /** Photo, boutons et messages : ce que [Saisie] ne dit pas. */
+    private fun afficher(affichage: EtatFormulaire.Affichage) {
+        val enregistree = aModifier?.photo
+        val occupe = affichage.occupation != null
+        val photo = affichage.photo ?: enregistree.takeUnless { affichage.photoPerdue }
+
+        // 1. Zone d'ajout, ou aperçu
+        findViewById<View>(R.id.btnAjouterPhoto).apply {
+            isVisible = photo == null
+            isEnabled = !occupe
+        }
+        findViewById<TextView>(R.id.tvAjouterPhoto).apply {
+            ecrire(
+                when {
+                    affichage.occupation == Occupation.PHOTO -> "Préparation de la photo…"
+                    affichage.photoPerdue -> "Choisissez votre photo à nouveau"
+                    else -> "Ajouter une photo"
+                }
+            )
+            setTextColor(ContextCompat.getColor(context, if (affichage.photoPerdue) R.color.erreur else R.color.texte))
+        }
+        findViewById<TextView>(R.id.tvAidePhoto).text =
+            if (affichage.photoPerdue) "L'app a été fermée et ne peut plus la lire." else "Facultatif, visible par vous et l'agent"
+        montrerApercu(photo)
+
+        // 2. Changer, retirer
+        findViewById<View>(R.id.boutonsPhoto).isVisible = photo != null || affichage.photoPerdue
+        findViewById<Button>(R.id.btnChangerPhoto).apply {
+            isVisible = photo != null
+            isEnabled = !occupe
+            text = if (affichage.occupation == Occupation.PHOTO) "Préparation…" else "Changer"
+        }
+        findViewById<Button>(R.id.btnRetirerPhoto).apply {
+            isVisible = affichage.photo != null || affichage.photoPerdue
+            isEnabled = !occupe
+            text = when {
+                enregistree != null -> "Garder l'ancienne"
+                affichage.photoPerdue -> "Continuer sans photo"
+                else -> "Retirer"
+            }
+        }
+
+        // 3. Envoi. Rien ne se corrige plus : la saisie est déjà partie, et l'écran se fermera sans le dire.
+        // Le bouton garde ses couleurs pour rester lisible, mais ne réagit plus
+        (tuiles.values + inputDate + inputLocation + inputDescription).forEach {
+            it.isEnabled = affichage.occupation != Occupation.ENVOI
+        }
+        findViewById<Button>(R.id.btnEnvoyer).apply {
+            isEnabled = affichage.occupation != Occupation.PHOTO
+            isClickable = !occupe
+            ecrire(
+                when {
+                    affichage.occupation == Occupation.ENVOI -> "Envoi en cours…"
+                    aModifier != null -> "Enregistrer"
+                    else -> "Envoyer ma déclaration"
+                }
+            )
+        }
+
+        // 4. Messages
+        if (affichage.erreur != null) {
+            Toast.makeText(this, affichage.erreur, Toast.LENGTH_LONG).show()
+            etat.erreurMontree()
+        }
+        if (affichage.reussite != null) {
+            Toast.makeText(this, affichage.reussite, Toast.LENGTH_LONG).show()
+            finish()
+        }
+    }
+
+    /** Pour un texte que le lecteur d'écran annonce de lui-même : le réécrire à l'identique le ferait répéter. */
+    private fun TextView.ecrire(texte: String) {
+        if (text.toString() != texte) text = texte
+    }
+
+    /** [photo] : le JPEG choisi, la photo déjà enregistrée, ou `null`. */
+    private fun montrerApercu(photo: Any?) {
+        if (photo == photoAffichee) return
+        photoAffichee = photo
+        val indisponible = findViewById<View>(R.id.tvPhotoIndisponible)
+        indisponible.isVisible = false
+        findViewById<ImageView>(R.id.apercuPhoto).apply {
+            isVisible = photo != null
+            when (photo) {
+                null -> {
+                    dispose()
+                    setImageDrawable(null)
+                }
+                is ByteArray -> {
+                    contentDescription = "Photo choisie"
+                    load(ByteBuffer.wrap(photo))
+                }
+                else -> {
+                    contentDescription = "Photo enregistrée"
+                    load(photo) {
+                        listener(onError = { _, _ -> // Sans réseau, par exemple
+                            isVisible = false
+                            indisponible.isVisible = true
+                        })
+                    }
+                }
+            }
+        }
+    }
+
+    private fun envoyer() {
+        val saisie = saisie()
+        val manque = saisie.manque
+        if (manque != null) {
+            signaler(
+                manque.message,
+                when (manque) {
+                    Manque.PIECE -> R.id.tvTitre
+                    Manque.DATE -> R.id.inputDate
+                    Manque.LIEU -> R.id.inputLocation
+                }
+            )
+            return
+        }
+        if (etat.affichage.value.photoPerdue) {
+            signaler("Choisissez votre photo à nouveau, ou continuez sans elle.", R.id.btnAjouterPhoto)
+            return
+        }
+        val creation = aModifier == null
+        etat.envoyer(
+            Declaration(
+                id = aModifier?.id ?: etat.idCreation,
+                documentTypeId = saisie.piece?.id,
+                incidentDate = datePourBase(saisie.date),
+                incidentLocation = saisie.lieu,
+                description = saisie.description,
+                status = "EN_ATTENTE" // Ignoré en modification
+            ),
+            creation
+        )
+    }
+
+    /** Montre le champ à corriger, sans quoi le message parlerait d'un champ hors de l'écran. */
+    private fun signaler(message: String, champ: Int) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        val vue = findViewById<View>(champ)
+        vue.requestFocus()
+        val etiquette = (40 * resources.displayMetrics.density).toInt() // Au-dessus du champ, à montrer aussi
+        vue.requestRectangleOnScreen(Rect(0, -etiquette, vue.width, vue.height))
+    }
+
+    /** Demande confirmation s'il y a quelque chose à perdre. Pendant l'envoi, le retour attend le résultat. */
+    private fun quitter() {
+        val affichage = etat.affichage.value
+        if (affichage.occupation == Occupation.ENVOI) return
+
+        val photoChoisie = affichage.photo != null || affichage.photoPerdue || affichage.occupation == Occupation.PHOTO
+        if (!photoChoisie && !saisie().changeeDepuis(saisieDeDepart)) return finish()
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Quitter sans envoyer\u00A0?")
+            .setMessage("Ce que vous avez saisi ou changé sera perdu.")
+            .setPositiveButton("Quitter") { _, _ -> finish() }
+            .setNegativeButton("Rester", null)
+            .show()
     }
 
     /** S'ouvre sur la date déjà saisie, ou sur aujourd'hui si le champ est vide. */
@@ -194,37 +333,5 @@ class DeclarationFormActivity : AppCompatActivity() {
         )
         calendrier.datePicker.maxDate = System.currentTimeMillis() // Pas de perte dans le futur
         return calendrier
-    }
-
-    /** Pendant la préparation ou l'envoi d'une photo, on ne peut ni en choisir une autre ni soumettre. */
-    private fun bloquerBoutons(bloquer: Boolean) {
-        btnSubmit.isEnabled = !bloquer
-        btnSelectImage.isEnabled = !bloquer
-    }
-
-    /** Prépare la photo tout de suite : une photo refusée est signalée avant l'envoi du formulaire. */
-    private fun choisirPhoto(uri: Uri) {
-        bloquerBoutons(true)
-        lifecycleScope.launch {
-            try {
-                val jpeg = preparerPhoto(this@DeclarationFormActivity, uri)
-                photoPreparee = jpeg
-                ivPreview.load(ByteBuffer.wrap(jpeg)) // Affiche l'aperçu
-                ivPreview.visibility = View.VISIBLE
-            } catch (e: CancellationException) {
-                throw e // Écran quitté : rien à afficher
-            } catch (e: Exception) {
-                val message = messagePour(e, "Cette photo est illisible. Choisissez-en une autre.")
-                Toast.makeText(this@DeclarationFormActivity, message, Toast.LENGTH_LONG).show()
-                journaliser("Préparation d'une photo", e)
-            } finally {
-                bloquerBoutons(false)
-            }
-        }
-    }
-
-    private companion object {
-        const val ID_CREATION = "id_creation"
-        const val PHOTO_CHOISIE = "photo_choisie"
     }
 }

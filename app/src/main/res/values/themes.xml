@@ -96,12 +96,19 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.PertePiece.Dialogue</item>
     </style>
 
+    <!-- Pour un écran sans en-tête bleu -->
+    <style name="Theme.PertePiece.Clair.HautBlanc">
+        <item name="android:statusBarColor">@color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
     <style name="ThemeOverlay.PertePiece.Dialogue" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <!-- Fond blanc : Material le teinte par sa couleur, puis par son élévation -->
         <item name="colorSurfaceContainerHigh">@color/white</item>
         <item name="elevationOverlayEnabled">false</item>
         <item name="alertDialogStyle">@style/Widget.PertePiece.Dialogue</item>
         <item name="materialAlertDialogTitleTextStyle">@style/Widget.PertePiece.Dialogue.Titre</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Widget.PertePiece.Dialogue.Message</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.PertePiece.Dialogue.Bouton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.PertePiece.Dialogue.Bouton</item>
     </style>
@@ -114,6 +121,10 @@
 
     <style name="Widget.PertePiece.Dialogue.Titre" parent="MaterialAlertDialog.Material3.Title.Text">
         <item name="android:textAppearance">@style/TextAppearance.PertePiece.SousTitre</item>
+    </style>
+
+    <style name="Widget.PertePiece.Dialogue.Message" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textAppearance">@style/TextAppearance.PertePiece.Texte</item>
     </style>
 
     <style name="Widget.PertePiece.Dialogue.Bouton" parent="Widget.Material3.Button.TextButton.Dialog">
@@ -267,6 +278,27 @@
         <item name="android:minHeight">64dp</item>
         <item name="android:textSize">22sp</item>
         <item name="android:fontFamily">@font/figtree_semibold</item>
+    </style>
+
+    <!-- Effet d'appui clair, visible sur une couleur foncée -->
+    <style name="ThemeOverlay.PertePiece.SurFonce" parent="">
+        <item name="colorControlHighlight">@color/ripple_dark</item>
+    </style>
+
+    <!-- Une pièce à choisir : un bouton radio, dont la coche est posée par l'écran -->
+    <style name="Widget.PertePiece.Tuile" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/fond_tuile</item>
+        <item name="android:foreground">@drawable/bord_tuile</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">74dp</item>
+        <item name="android:paddingStart">17dp</item>
+        <item name="android:paddingEnd">17dp</item>
+        <item name="android:paddingTop">15dp</item>
+        <item name="android:paddingBottom">15dp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/figtree_bold</item>
     </style>
 
     <!-- ═══════════════════════════════════════════════════════════════

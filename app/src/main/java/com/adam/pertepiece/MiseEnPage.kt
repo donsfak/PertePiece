@@ -12,6 +12,7 @@ import android.text.style.MetricAffectingSpan
 import android.view.Gravity
 import android.view.View
 import android.widget.TextView
+import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -21,15 +22,15 @@ import androidx.core.view.updatePadding
 
 /**
  * À partir d'Android 15, l'écran passe sous les barres du système et sous le clavier. Écarte le contenu,
- * et prolonge l'en-tête bleu sous la barre du haut et [panneau] sous celle du bas.
+ * et prolonge l'en-tête sous la barre du haut, dans sa couleur [haut], et [panneau] sous celle du bas.
  * Avant, Android le fait lui-même.
  */
-fun AppCompatActivity.ecarterDesBarres(panneau: View) {
+fun AppCompatActivity.ecarterDesBarres(panneau: View, @ColorRes haut: Int = R.color.marque) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
 
     val contenu = findViewById<View>(android.R.id.content)
     val basDuPanneau = panneau.paddingBottom
-    val fond = LayerDrawable(arrayOf(ColorDrawable(Color.WHITE), ColorDrawable(ContextCompat.getColor(this, R.color.marque))))
+    val fond = LayerDrawable(arrayOf(ColorDrawable(Color.WHITE), ColorDrawable(ContextCompat.getColor(this, haut))))
     fond.setLayerGravity(1, Gravity.TOP)
     contenu.background = fond
     ViewCompat.setOnApplyWindowInsetsListener(contenu) { _, marges ->
