@@ -124,6 +124,33 @@ select test.accepte('une photo liée à aucune déclaration reste effaçable',
   $$ delete from storage.objects where name like '%000000000006.jpg' $$);
 rollback;
 
+-- === Un nouvel essai d'envoi garde l'identifiant choisi par l'app ===
+begin;
+set local role authenticated;
+select test.connecter('awa');
+insert into public.declarations (id, user_id, document_type_id, incident_date, incident_location, image_url)
+values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', '11111111-1111-4111-8111-111111111111', 1, '2026-01-05', 'Premier essai',
+  '11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-000000000006.jpg');
+select test.refuse('le même identifiant ne crée pas de doublon', $$
+  insert into public.declarations (id, user_id, document_type_id, incident_date, incident_location)
+  values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', '11111111-1111-4111-8111-111111111111', 1, '2026-01-06', 'Second essai') $$,
+  '23505');
+select test.accepte('le nouvel essai remplace le contenu et retire la photo', $$
+  update public.declarations set incident_location = 'Second essai', image_url = null
+  where id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd' $$);
+
+-- Pour un autre citoyen, l'identifiant est refusé, et la déclaration reste invisible
+select test.connecter('koffi');
+select test.refuse('un autre citoyen ne crée pas sous un identifiant déjà pris', $$
+  insert into public.declarations (id, user_id, document_type_id, incident_date, incident_location)
+  values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', '22222222-2222-4222-8222-222222222222', 1, '2026-01-05', 'Cocody') $$,
+  '23505');
+select test.lignes('un autre citoyen ne la voit pas', 0,
+  $$ select 1 from public.declarations where id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd' $$);
+select test.lignes('un autre citoyen ne la remplace pas', 0, $$
+  update public.declarations set incident_location = 'Volée' where id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd' $$);
+rollback;
+
 -- === Les dates de création viennent de la base ===
 begin;
 set local role authenticated;

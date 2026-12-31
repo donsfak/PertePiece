@@ -18,7 +18,9 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -33,6 +35,13 @@ class FauxSupabase {
     var declaration: Pair<String, String?>? = null // id, image_url
     var statut = "EN_ATTENTE"
     var derniereModification: JsonObject? = null
+    var creations = 0
+
+    /** Le contenu envoyé pour la déclaration : sa création, puis ses modifications par-dessus. */
+    var contenu = emptyMap<String, JsonElement>()
+
+    /** La déclaration est à un autre citoyen : invisible, mais son id est pris. */
+    var aQuelquUnDAutre = false
 
     var panneEnvoi = Panne.AUCUNE
     var panneEcriture = Panne.AUCUNE
@@ -91,36 +100,51 @@ class FauxSupabase {
                 if (coupureLecture) throw IOException("coupure")
                 val filtres = requete.url.parameters
                 val ligne = declaration?.takeIf { (id, image) ->
-                    filtres["id"]?.let { it == "eq.$id" } ?: (filtres["image_url"] == "eq.$image")
+                    !aQuelquUnDAutre &&
+                    (filtres["id"]?.let { it == "eq.$id" } ?: (filtres["image_url"] == "eq.$image"))
                 }
                 ok(lignes(ligne))
             }
             requete.method == HttpMethod.Delete -> {
                 avantEcriture()
-                if (!suppressionIgnoree) declaration = null
+                if (!suppressionIgnoree && vise(requete)) declaration = null
                 ok("[]")
             }
             requete.method == HttpMethod.Post -> {
                 avantEcriture()
-                panne(panneEcriture, "") {
-                    val nouvelle = Json.parseToJsonElement(corps.decodeToString())
-                        .let { runCatching { it.jsonArray.single() }.getOrDefault(it) }.jsonObject
-                    declaration = "nouvelle" to nouvelle["image_url"]?.jsonPrimitive?.content
+                val nouvelle = Json.parseToJsonElement(corps.decodeToString())
+                    .let { runCatching { it.jsonArray.single() }.getOrDefault(it) }.jsonObject
+                val id = nouvelle["id"]?.jsonPrimitive?.content ?: "nouvelle"
+                if (panneEcriture != Panne.COUPURE && declaration?.first == id) refus(HttpStatusCode.Conflict, "23505")
+                else panne(panneEcriture, "") {
+                    declaration = id to nouvelle["image_url"]?.jsonPrimitive?.content
+                    contenu = nouvelle
+                    creations++
                 }
             }
             else -> { // PATCH
                 avantEcriture()
-                derniereModification = json()
-                val image = json()["image_url"]?.jsonPrimitive?.content
-                val apres = declaration?.let { it.copy(second = image ?: it.second) }
-                val nouveauStatut = json()["status"]?.jsonPrimitive?.content
-                panne(panneEcriture, lignes(apres)) {
-                    declaration = apres
+                val modification = json()
+                derniereModification = modification
+                val apres = declaration?.takeIf { !aQuelquUnDAutre && vise(requete) }?.let { avant ->
+                    if ("image_url" in modification) avant.copy(second = modification["image_url"]?.jsonPrimitive?.contentOrNull)
+                    else avant
+                }
+                val nouveauStatut = modification["status"]?.jsonPrimitive?.content
+                // Comme le trigger de la base : le contenu ne change qu'en attente
+                if (apres != null && nouveauStatut == null && statut != "EN_ATTENTE") refus(HttpStatusCode.Forbidden, "42501")
+                else panne(panneEcriture, lignes(apres)) {
+                    if (apres != null) {
+                        declaration = apres
+                        contenu = contenu + modification
+                    }
                     nouveauStatut?.let { statut = it }
                 }
             }
         }
     }
+
+    private fun vise(requete: HttpRequestData) = requete.url.parameters["id"] == "eq.${declaration?.first}"
 
     private fun lignes(ligne: Pair<String, String?>?) = ligne?.let { (_, image) ->
         """[{"image_url":${image?.let { "\"$it\"" }},"status":"$statut"}]"""
@@ -128,17 +152,16 @@ class FauxSupabase {
 
     private fun MockRequestHandleScope.panne(panne: Panne, reponse: String, effet: () -> Unit): HttpResponseData {
         if (panne == Panne.COUPURE) throw IOException("coupure")
-        if (panne == Panne.REFUS) {
-            return respond(
-                """{"code":"42501","message":"refus","statusCode":"403","error":"refus"}""",
-                HttpStatusCode.Forbidden, TYPE_JSON
-            )
-        }
+        if (panne == Panne.REFUS) return refus(HttpStatusCode.Forbidden, "42501")
         effet()
         if (panne == Panne.ERREUR_504) return respond("", HttpStatusCode.GatewayTimeout)
         if (panne == Panne.REPONSE_PERDUE) throw IOException("réponse perdue")
         return ok(reponse)
     }
+
+    private fun MockRequestHandleScope.refus(statut: HttpStatusCode, code: String) = respond(
+        """{"code":"$code","message":"refus","statusCode":"${statut.value}","error":"refus"}""", statut, TYPE_JSON
+    )
 
     private fun MockRequestHandleScope.ok(corps: String) = respond(corps, headers = TYPE_JSON)
 

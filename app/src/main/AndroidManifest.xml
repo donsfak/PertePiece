@@ -34,8 +34,10 @@
             android:exported="false"
             android:theme="@style/Theme.PertePiece.Clair" />
 
+        <!-- Une rotation ne coupe pas l'envoi en cours et garde la photo choisie -->
         <activity
             android:name=".DeclarationFormActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false" />
         <activity
             android:name=".DeclarationDetailsActivity"

@@ -22,10 +22,14 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import java.nio.ByteBuffer
 import java.time.LocalDate
+import java.util.UUID
 
 class DeclarationFormActivity : AppCompatActivity() {
 
     private var declarationIdToEdit: String? = null
+
+    /** Un seul id par formulaire, gardé d'un essai à l'autre : un nouvel essai ne crée pas de doublon. */
+    internal lateinit var idCreation: String
 
     // Variables pour l'image
     private var photoPreparee: ByteArray? = null
@@ -41,6 +45,7 @@ class DeclarationFormActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_declaration_form)
+        idCreation = savedInstanceState?.getString(ID_CREATION) ?: UUID.randomUUID().toString()
 
         // 1. Liaison des éléments visuels
         val spinner = findViewById<Spinner>(R.id.spinnerDocType)
@@ -93,6 +98,12 @@ class DeclarationFormActivity : AppCompatActivity() {
             headerTitle.text = "Modifier la Déclaration"
         }
 
+        // Android a fermé puis rouvert l'écran : les champs reviennent, pas la photo. Envoyée sans elle,
+        // la déclaration perdrait celle d'un premier essai déjà enregistré.
+        if (savedInstanceState?.getBoolean(PHOTO_CHOISIE) == true) {
+            Toast.makeText(this, "Choisissez votre photo à nouveau.", Toast.LENGTH_LONG).show()
+        }
+
         // 4. Clic sur "Ajouter une photo"
         btnSelectImage.setOnClickListener {
             pickImage.launch("image/*") // Ouvre la galerie
@@ -129,21 +140,22 @@ class DeclarationFormActivity : AppCompatActivity() {
                 bloquerBoutons(true) // Évite un double envoi
                 lifecycleScope.launch {
                     try {
-                        val ancienneEffacee = SupabaseClient.declarations.enregistrer(
-                            Declaration(
-                                id = declarationIdToEdit,
-                                userId = user.id,
-                                documentTypeId = selectedDoc.id,
-                                incidentDate = formattedDate,
-                                incidentLocation = locationStr,
-                                description = descriptionStr,
-                                status = "EN_ATTENTE" // Ignoré en modification
-                            ),
-                            photoPreparee
+                        val creation = declarationIdToEdit == null
+                        val declaration = Declaration(
+                            id = declarationIdToEdit ?: idCreation,
+                            userId = user.id,
+                            documentTypeId = selectedDoc.id,
+                            incidentDate = formattedDate,
+                            incidentLocation = locationStr,
+                            description = descriptionStr,
+                            status = "EN_ATTENTE" // Ignoré en modification
                         )
+                        val ancienneEffacee =
+                            if (creation) SupabaseClient.declarations.creer(declaration, photoPreparee)
+                            else SupabaseClient.declarations.modifier(declaration, photoPreparee)
                         val message = when {
                             !ancienneEffacee -> "Déclaration mise à jour, mais l'ancienne photo n'a pas pu être effacée."
-                            declarationIdToEdit != null -> "Déclaration mise à jour !"
+                            !creation -> "Déclaration mise à jour !"
                             else -> "Déclaration enregistrée !"
                         }
                         Toast.makeText(this@DeclarationFormActivity, message, Toast.LENGTH_LONG).show()
@@ -161,6 +173,12 @@ class DeclarationFormActivity : AppCompatActivity() {
                 Toast.makeText(this, "Le lieu est obligatoire", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(ID_CREATION, idCreation)
+        outState.putBoolean(PHOTO_CHOISIE, photoPreparee != null)
     }
 
     /** S'ouvre sur la date déjà saisie, ou sur aujourd'hui si le champ est vide. */
@@ -203,5 +221,10 @@ class DeclarationFormActivity : AppCompatActivity() {
                 bloquerBoutons(false)
             }
         }
+    }
+
+    private companion object {
+        const val ID_CREATION = "id_creation"
+        const val PHOTO_CHOISIE = "photo_choisie"
     }
 }
