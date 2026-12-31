@@ -4,162 +4,104 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/login_background"
-    android:fillViewport="true">
+    android:background="@color/white">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="24dp">
+        android:orientation="vertical">
 
-        <!-- Logo -->
-        <ImageView
-            android:id="@+id/ivLogo"
-            android:layout_width="100dp"
-            android:layout_height="100dp"
-            android:layout_marginTop="60dp"
-            android:src="@drawable/app_icon"
-            android:contentDescription="Logo de l'application"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <!-- Title -->
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            tools:text="Confirmez votre email"
-            android:textColor="@color/brand_blue"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:fontFamily="sans-serif-medium"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/ivLogo" />
-
-        <!-- Subtitle -->
-        <TextView
-            android:id="@+id/tvSubtitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            tools:text="Un code vous est envoyé par email."
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvTitle" />
-
-        <!-- Code Card -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/codeCard"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            app:cardBackgroundColor="@color/login_card_background"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="4dp"
-            app:layout_constraintTop_toBottomOf="@+id/tvSubtitle">
+            android:background="@color/marque">
 
-            <LinearLayout
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="260dp"
+                android:layout_marginTop="90dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/dessin_enveloppe" />
+
+            <ImageButton
+                android:id="@+id/btnRetour"
+                style="@style/Widget.PertePiece.BoutonRond"
+                android:layout_marginStart="22dp"
+                android:layout_marginTop="26dp"
+                android:contentDescription="Retour"
+                android:src="@drawable/ic_retour" />
+
+            <View
+                style="@style/Widget.PertePiece.HautDuPanneau"
+                android:layout_gravity="bottom" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/panneau"
+            style="@style/Widget.PertePiece.Panneau"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/tvTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="24dp">
-
-                <!-- Code Label -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Code reçu par email"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp"
-                    android:labelFor="@+id/inputCode"
-                    android:layout_marginBottom="8dp" />
-
-                <!-- Code Input -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilCode"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="24dp"
-                    app:boxBackgroundMode="none"
-                    app:hintEnabled="false">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/inputCode"
-                        android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:background="@drawable/bg_input_light"
-                        android:hint="Entrez le code"
-                        android:textColorHint="@color/text_hint"
-                        android:textColor="@color/text_primary"
-                        android:inputType="number"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <!-- Validate Button -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnValider"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:text="Valider"
-                    android:textAllCaps="false"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/white"
-                    app:backgroundTint="@null"
-                    android:background="@drawable/bg_button_blue"
-                    app:cornerRadius="16dp" />
-
-                <!-- Resend Link -->
-                <TextView
-                    android:id="@+id/tvRenvoyer"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="8dp"
-                    android:minHeight="48dp"
-                    android:gravity="center"
-                    android:text="Renvoyer le code"
-                    android:textColor="@color/brand_blue"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
-
-        <!-- Login Link -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="24dp"
-            android:orientation="horizontal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/codeCard"
-            app:layout_constraintVertical_bias="0.0">
+                android:accessibilityHeading="true"
+                android:text="Regardez vos emails"
+                android:textAppearance="@style/TextAppearance.PertePiece.Titre"
+                android:textSize="30sp"
+                app:lineHeight="34sp"
+                tools:targetApi="p" />
 
             <TextView
-                android:id="@+id/tvDejaCompte"
-                android:layout_width="wrap_content"
+                android:id="@+id/tvSubtitle"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Déjà un compte ? "
-                android:textColor="@color/text_secondary" />
+                android:layout_marginTop="16dp"
+                android:textAppearance="@style/TextAppearance.PertePiece.Texte"
+                tools:text="Si awa@exemple.com a un compte, un code lui est envoyé. Pensez à regarder vos spams." />
 
             <TextView
-                android:id="@+id/tvLoginLink"
+                style="@style/Widget.PertePiece.Etiquette"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Se connecter"
-                android:textStyle="bold"
-                android:textColor="@color/brand_blue" />
+                android:layout_marginTop="20dp"
+                android:labelFor="@+id/inputCode"
+                android:text="Code reçu" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilCode"
+                style="@style/Widget.PertePiece.Champ"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputCode"
+                    style="@style/Widget.PertePiece.Saisie.Code"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Entrez le code"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnValider"
+                style="@style/Widget.PertePiece.GrosBouton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Valider" />
+
+            <TextView
+                android:id="@+id/tvRenvoyer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:minHeight="48dp"
+                android:text="Renvoyer le code"
+                android:textAppearance="@style/TextAppearance.PertePiece.Lien" />
+
         </LinearLayout>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 </ScrollView>

@@ -10,7 +10,6 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -34,6 +33,7 @@ class CodeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_code)
+        ecarterDesBarres(findViewById(R.id.panneau))
 
         usage = UsageCode.valueOf(intent.getStringExtra(USAGE)!!)
         email = intent.getStringExtra(EMAIL)!!
@@ -44,20 +44,12 @@ class CodeActivity : AppCompatActivity() {
         tvRenvoyer = findViewById(R.id.tvRenvoyer)
 
         // Ces textes ne disent pas si l'adresse a un compte
-        val titre = findViewById<TextView>(R.id.tvTitle)
-        val explication = findViewById<TextView>(R.id.tvSubtitle)
-        when (usage) {
-            UsageCode.INSCRIPTION -> {
-                titre.text = "Confirmez votre email"
-                explication.text = "Entrez le code demandé pour $email. Regardez aussi vos spams.\n" +
+        findViewById<TextView>(R.id.tvSubtitle).text = when (usage) {
+            UsageCode.INSCRIPTION ->
+                "Entrez le code demandé pour $email. Pensez à regarder vos spams.\n" +
                     "Aucun code reçu ? Vous avez peut-être déjà un compte."
-            }
-            UsageCode.MOT_DE_PASSE -> {
-                titre.text = "Mot de passe oublié"
-                explication.text = "Si $email a un compte, un code lui est envoyé. Regardez aussi vos spams."
-                findViewById<View>(R.id.tvDejaCompte).visibility = View.GONE
-                findViewById<TextView>(R.id.tvLoginLink).text = "Retour à la connexion"
-            }
+            UsageCode.MOT_DE_PASSE ->
+                "Si $email a un compte, un code lui est envoyé. Pensez à regarder vos spams."
         }
 
         btnValider.setOnClickListener {
@@ -81,7 +73,7 @@ class CodeActivity : AppCompatActivity() {
         // Envoyé d'ici plutôt que depuis la connexion : une rotation ne fait pas perdre l'écran du code
         if (savedInstanceState == null && intent.getBooleanExtra(ENVOYER, false)) envoyer(confirmation = null)
 
-        findViewById<TextView>(R.id.tvLoginLink).setOnClickListener { finish() }
+        findViewById<View>(R.id.btnRetour).setOnClickListener { finish() } // Mène à la connexion
 
         // Lu ici plutôt qu'après l'appui : l'écran a pu être recréé pendant la vérification
         lifecycleScope.launch {
@@ -125,7 +117,7 @@ class CodeActivity : AppCompatActivity() {
         attente?.cancel()
         attente = lifecycleScope.launch {
             tvRenvoyer.isEnabled = false
-            tvRenvoyer.setTextColor(ContextCompat.getColor(this@CodeActivity, R.color.text_secondary))
+            tvRenvoyer.setTextAppearance(R.style.TextAppearance_PertePiece_Aide)
             while (true) {
                 val ecoule = (SystemClock.elapsedRealtime() - dernierEnvoi) / 1000
                 // Négatif si le téléphone a redémarré depuis
@@ -134,7 +126,7 @@ class CodeActivity : AppCompatActivity() {
                 delay(1000)
             }
             tvRenvoyer.text = "Renvoyer le code"
-            tvRenvoyer.setTextColor(ContextCompat.getColor(this@CodeActivity, R.color.brand_blue))
+            tvRenvoyer.setTextAppearance(R.style.TextAppearance_PertePiece_Lien)
             tvRenvoyer.isEnabled = true
         }
     }

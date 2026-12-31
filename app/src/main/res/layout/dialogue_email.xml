@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le message est ici plutôt que dans la fenêtre : il défile avec le champ quand la place manque -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:labelFor="@+id/inputResetEmail"
+            android:text="Nous allons vous envoyer un code pour changer votre mot de passe."
+            android:textAppearance="@style/TextAppearance.PertePiece.Texte" />
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inputResetEmail"
+            style="@style/Widget.PertePiece.Saisie"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:hint="Entrez votre email"
+            android:inputType="textEmailAddress" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mélange, détail rejeté</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#2438C9}a:hover{color:#16238A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #006A70; color: #14183A; font-family: Figtree, system-ui, sans-serif; position: relative; overflow: hidden; display: flex; flex-direction: column">
+<header style="position: relative; height: 286px; box-sizing: border-box; flex: none; padding: 28px 24px 0; color: #FFFFFF; overflow: hidden">
+<svg aria-hidden="true" width="170" height="230" viewBox="0 0 170 230" style="position: absolute; right: -26px; top: 92px; transform: rotate(8deg)">
+<path d="M14 12h104l36 36v190H14z" fill="#00484D"></path>
+<path d="M6 4h104l36 36v190H6z" fill="#D3EEEF"></path>
+<path d="M110 4v36h36z" fill="#7CCFD2"></path>
+<path d="M28 66h70M28 90h94M28 114h94M28 138h60" stroke="#2C979C" stroke-width="9" stroke-linecap="round"></path>
+</svg>
+<button aria-label="Retour" style="position: relative; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #00858C; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"></path></svg></button>
+<h1 style="position: relative; margin: 28px 0 0; width: 220px; font-size: 34px; line-height: 1.08; font-weight: 800">Extrait de naissance</h1>
+<p style="position: relative; margin: 10px 0 0; width: 190px; font-size: 17px; line-height: 1.4; color: #D9F4F5">Perdu le 15/11/2026<br>à Marcory</p>
+</header>
+<main style="position: relative; flex: 1; background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 26px 24px 0; display: flex; flex-direction: column; gap: 22px">
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 23px; line-height: 1.2; font-weight: 800; color: #B3261E">Cette déclaration est rejetée</h2>
+<div style="background: #FFE9E5; border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+<strong style="font-size: 16px; font-weight: 700; color: #8F1D16">Le motif</strong>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; color: #3B1512">La photo jointe est illisible. Faites une nouvelle déclaration avec une photo nette.</p>
+</div>
+</section>
+<section style="display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: start">
+<div data-picture-slot style="width: 96px; height: 96px; border-radius: 20px; background: #EEF0FA; color: #4A5180; font-size: 15px; display: flex; align-items: center; justify-content: center; text-align: center">Photo jointe</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Description</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.45; color: #3C4266">Pochette égarée au marché.</p>
+</div>
+</section>
+</main>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 24px 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 6px">
+<button style="width: 100%; height: 58px; border: 0; border-radius: 29px; background: #2438C9; color: #FFFFFF; font: 700 18px Figtree, sans-serif">Faire une nouvelle déclaration</button>
+<button style="width: 100%; height: 48px; border: 0; border-radius: 24px; background: transparent; color: #2438C9; font: 700 17px Figtree, sans-serif">Je l'ai retrouvé</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

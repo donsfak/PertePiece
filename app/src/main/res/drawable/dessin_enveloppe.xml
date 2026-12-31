@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Enveloppe : docs/design/sources/code.html, à partir de y = 90. Un trait remplace les points, qui feraient croire à un nombre de chiffres -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="260dp"
+    android:viewportWidth="390"
+    android:viewportHeight="260">
+    <group
+        android:translateY="-90">
+        <path
+            android:fillColor="@color/marque_cercle"
+            android:pathData="M55,300a140,140 0 1,0 280,0a140,140 0 1,0 -280,0z" />
+        <path
+            android:fillColor="#E9A800"
+            android:pathData="M95,176l100,-66l100,66v150H95z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M129,98h132a12,12 0 0,1 12,12v126a12,12 0 0,1 -12,12h-132a12,12 0 0,1 -12,-12v-126a12,12 0 0,1 12,-12z" />
+        <path
+            android:pathData="M139,128h70"
+            android:strokeWidth="9"
+            android:strokeColor="#8C99F0"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M143,164h104"
+            android:strokeWidth="14"
+            android:strokeColor="@color/marque"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="@color/repere"
+            android:pathData="M95,176l100,72l100,-72v174H95z" />
+        <path
+            android:pathData="M95,330l78,-98M295,330l-78,-98"
+            android:strokeWidth="5"
+            android:strokeColor="#E9A800"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

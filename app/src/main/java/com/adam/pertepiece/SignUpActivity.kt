@@ -1,6 +1,8 @@
 package com.adam.pertepiece
 
+import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -16,13 +18,22 @@ class SignUpActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_sign_up)
+        ecarterDesBarres(findViewById(R.id.panneau))
 
         val inputName = findViewById<EditText>(R.id.inputName)
         val inputEmail = findViewById<EditText>(R.id.inputEmail)
         val inputPassword = findViewById<EditText>(R.id.inputPassword)
         val cbPolicy = findViewById<CheckBox>(R.id.cbPolicy)
+        val tvPolicy = findViewById<TextView>(R.id.tvPolicy)
         val btnSignUp = findViewById<Button>(R.id.btnSignUp)
         val tvLoginLink = findViewById<TextView>(R.id.tvLoginLink)
+
+        findViewById<TextView>(R.id.tvAideMotDePasse).text = "$LONGUEUR_MIN_MOT_DE_PASSE caractères au moins"
+
+        // Lire n'est pas accepter : ce texte ouvre la politique, seule la case vaut accord
+        tvPolicy.ajouterLien("politique de confidentialité", souligne = true) {
+            startActivity(Intent(this, PolitiqueActivity::class.java))
+        }
 
         btnSignUp.setOnClickListener {
             val name = inputName.text.toString()
@@ -39,6 +50,7 @@ class SignUpActivity : AppCompatActivity() {
             }
 
             btnSignUp.isEnabled = false // Un second appui serait refusé et cacherait la réussite du premier
+            tvPolicy.isEnabled = false // L'écran suivant s'ouvrirait par-dessus la politique
             lifecycleScope.launch {
                 try {
                     when (SupabaseClient.comptes.inscrire(name, email, pwd)) {
@@ -66,12 +78,12 @@ class SignUpActivity : AppCompatActivity() {
                     journaliser("Inscription", e)
                 } finally {
                     btnSignUp.isEnabled = true
+                    tvPolicy.isEnabled = true
                 }
             }
         }
 
-        tvLoginLink.setOnClickListener {
-            finish()
-        }
+        tvLoginLink.ajouterLien("Se\u00A0connecter") { finish() }
+        findViewById<View>(R.id.btnRetour).setOnClickListener { finish() }
     }
 }
