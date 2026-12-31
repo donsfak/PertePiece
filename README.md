@@ -49,7 +49,7 @@ Le dashboard (`pertepiece-admin/`) n'accepte que les comptes `ADMIN` et ne crée
 | `DepotDeclarations` | Enregistrement et suppression d'une déclaration avec sa photo |
 | `DeclarationDetailsActivity` | Détail d'une déclaration |
 | `StatutDeclaration` | Libellé, couleurs et actions permises pour chaque statut |
-| `ProfileActivity`, `Profile` | Profil |
+| `ProfileActivity`, `Profile` | Profil, nom et initiales |
 | `SupabaseClient` | Connexion à Supabase |
 
 Le design suit [`docs/design/DESIGN.md`](docs/design/DESIGN.md). La police Figtree est incluse avec sa licence OFL (`app/src/main/assets/licences/`).

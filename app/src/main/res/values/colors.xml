@@ -16,6 +16,8 @@
     <color name="bord_champ">#7C84AE</color>
     <color name="erreur">#B3261E</color>
     <color name="encart">#FFF3CF</color>
+    <color name="fond_doux">#EEF0FA</color>
+    <color name="fond_icone">#E1E5FF</color>
 
     <!-- ═══════════════════════════════════════════════════════════════
          PertePiece - Complete Color Palette

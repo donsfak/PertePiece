@@ -204,6 +204,14 @@
         <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
     </style>
 
+    <style name="Widget.PertePiece.GrosBouton.Deconnexion">
+        <item name="android:textColor">@color/contour_deconnexion</item>
+        <item name="backgroundTint">@color/white</item>
+        <item name="rippleColor">?attr/colorControlHighlight</item>
+        <item name="strokeColor">@color/contour_deconnexion</item>
+        <item name="strokeWidth">2dp</item>
+    </style>
+
     <style name="Widget.PertePiece.BoutonRond" parent="Widget.AppCompat.ImageButton">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>

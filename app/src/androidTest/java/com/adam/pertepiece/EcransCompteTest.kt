@@ -135,6 +135,7 @@ class EcransCompteTest {
             Intent(outils.targetContext, LoginActivity::class.java),
             Intent(outils.targetContext, SignUpActivity::class.java),
             Intent(outils.targetContext, PolitiqueActivity::class.java),
+            Intent(outils.targetContext, ProfileActivity::class.java),
             code
         )
         ecrans.forEach { intention ->
