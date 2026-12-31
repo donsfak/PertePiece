@@ -20,7 +20,7 @@ Données fictives.
 
 | Suivi des déclarations | Motif d'un rejet |
 |---|---|
-| <img src="docs/captures/app-liste.png" width="270" alt="Liste des déclarations dans l'app, une par statut"> | <img src="docs/captures/app-rejet.png" width="270" alt="Détail d'une déclaration rejetée, avec le motif écrit par l'administrateur"> |
+| <img src="docs/captures/app-liste.png" width="270" alt="Accueil de l'app : l'état du dossier, puis la liste des déclarations, une par statut"> | <img src="docs/captures/app-rejet.png" width="270" alt="Détail d'une déclaration rejetée, avec le motif écrit par l'administrateur"> |
 
 ![Tableau des déclarations dans le dashboard, avec les actions possibles selon le statut](docs/captures/dashboard-declarations.jpg)
 
@@ -44,12 +44,14 @@ Le dashboard (`pertepiece-admin/`) n'accepte que les comptes `ADMIN` et ne crée
 | `Comptes` | Connexion, inscription, mot de passe et déconnexion |
 | `GardeRenouvellement` | Empêche une session fermée hors ligne de revenir |
 | `MainActivity`, `DeclarationAdapter` | Écran de lancement : liste des déclarations, ou connexion sans session |
+| `Accueil` | Titre de l'accueil, contenu d'une ligne et recherche |
+| `TypePiece` | Nom et dessins de chaque type de pièce |
 | `DeclarationFormActivity`, `DocumentType` | Nouvelle déclaration |
 | `PreparationPhoto`, `PhotosDeclarations`, `LienPhotoInterceptor` | Préparation, envoi et affichage des photos |
 | `DepotDeclarations` | Enregistrement et suppression d'une déclaration avec sa photo |
 | `DeclarationDetailsActivity` | Détail d'une déclaration |
-| `StatutDeclaration` | Libellé, couleurs et actions permises pour chaque statut |
-| `ProfileActivity`, `Profile` | Profil |
+| `StatutDeclaration` | Libellé, phrase, couleurs et actions permises pour chaque statut |
+| `ProfileActivity`, `Profile` | Profil, nom et initiales |
 | `SupabaseClient` | Connexion à Supabase |
 
 Le design suit [`docs/design/DESIGN.md`](docs/design/DESIGN.md). La police Figtree est incluse avec sa licence OFL (`app/src/main/assets/licences/`).

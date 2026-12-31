@@ -204,11 +204,35 @@
         <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
     </style>
 
+    <style name="Widget.PertePiece.GrosBouton.Deconnexion">
+        <item name="android:textColor">@color/contour_deconnexion</item>
+        <item name="backgroundTint">@color/white</item>
+        <item name="rippleColor">?attr/colorControlHighlight</item>
+        <item name="strokeColor">@color/contour_deconnexion</item>
+        <item name="strokeWidth">2dp</item>
+    </style>
+
+    <!-- Action secondaire, à côté d'un message -->
+    <style name="Widget.PertePiece.BoutonDoux" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.PertePiece.Lien</item>
+        <item name="android:textColor">@color/marque</item>
+        <item name="backgroundTint">@color/fond_doux</item>
+        <item name="rippleColor">?attr/colorControlHighlight</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
+    </style>
+
     <style name="Widget.PertePiece.BoutonRond" parent="Widget.AppCompat.ImageButton">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:background">@drawable/fond_bouton_rond</item>
         <item name="android:scaleType">center</item>
+    </style>
+
+    <style name="Widget.PertePiece.BoutonRond.Clair">
+        <item name="android:background">@drawable/fond_bouton_rond_clair</item>
     </style>
 
     <!-- À poser sur le TextInputLayout, puis Widget.PertePiece.Saisie sur son TextInputEditText -->

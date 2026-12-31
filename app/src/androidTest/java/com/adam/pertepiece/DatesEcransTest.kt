@@ -58,10 +58,10 @@ class DatesEcransTest {
         val intent = ecran(DeclarationFormActivity::class.java, "EDIT_DECLARATION_JSON")
         ActivityScenario.launch<AppCompatActivity>(intent).use { scenario ->
             scenario.onActivity { activite ->
-                val adapter = DeclarationAdapter(listOf(declaration)) {}
+                val adapter = DeclarationAdapter(lignesAccueil(listOf(declaration))) {}
                 val ligne = adapter.onCreateViewHolder(FrameLayout(activite), 0)
                 adapter.onBindViewHolder(ligne, 0)
-                assertEquals("05/01/2026", ligne.tvDate.text.toString())
+                assertEquals("05/01/2026 · Cocody", ligne.tvDateLieu.text.toString())
             }
         }
     }

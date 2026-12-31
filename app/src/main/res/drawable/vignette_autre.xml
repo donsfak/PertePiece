@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Absente des maquettes : une feuille neutre, dans la couleur du guide pour « Autre pièce » -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#E4E2EC"
+        android:pathData="M18,0h28a18,18 0 0,1 18,18v28a18,18 0 0,1 -18,18h-28a18,18 0 0,1 -18,-18v-28a18,18 0 0,1 18,-18z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21,10h22a5,5 0 0,1 5,5v34a5,5 0 0,1 -5,5h-22a5,5 0 0,1 -5,-5v-34a5,5 0 0,1 5,-5z" />
+    <path
+        android:pathData="M24,22h16M24,31h16M24,40h9"
+        android:strokeWidth="3"
+        android:strokeColor="@color/texte_aide"
+        android:strokeLineCap="round" />
+</vector>

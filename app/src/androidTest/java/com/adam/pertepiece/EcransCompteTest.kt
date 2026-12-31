@@ -135,6 +135,7 @@ class EcransCompteTest {
             Intent(outils.targetContext, LoginActivity::class.java),
             Intent(outils.targetContext, SignUpActivity::class.java),
             Intent(outils.targetContext, PolitiqueActivity::class.java),
+            Intent(outils.targetContext, ProfileActivity::class.java),
             code
         )
         ecrans.forEach { intention ->
@@ -147,6 +148,16 @@ class EcransCompteTest {
             scenario.onActivity { it.setContentView(R.layout.activity_reset_password) }
             outils.waitForIdleSync()
             scenario.onActivity { verifierLesZonesTactiles(it, "Nouveau mot de passe") }
+
+            // De même, l'accueil se ferme sans session
+            scenario.onActivity { ecran ->
+                ecran.setContentView(R.layout.activity_main)
+                listOf(R.id.ecranListe, R.id.searchEditText, R.id.zoneMessage).forEach {
+                    ecran.findViewById<View>(it).visibility = View.VISIBLE
+                }
+            }
+            outils.waitForIdleSync()
+            scenario.onActivity { verifierLesZonesTactiles(it, "Accueil") }
         }
     }
 }

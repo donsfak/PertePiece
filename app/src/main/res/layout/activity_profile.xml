@@ -1,125 +1,163 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/white"
+    android:fillViewport="true">
 
-    <View
-        android:id="@+id/headerView"
-        android:layout_width="match_parent"
-        android:layout_height="200dp"
-        android:background="@color/primary"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ImageButton
-        android:id="@+id/btnBack"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="48dp"
-        android:background="@drawable/bg_input_field"
-        android:backgroundTint="#30FFFFFF"
-        android:padding="8dp"
-        android:src="@android:drawable/ic_menu_revert"
-        app:tint="@color/on_primary"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Mon Profil"
-        android:textColor="@color/on_primary"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="@+id/btnBack"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/btnBack" />
-
-    <androidx.cardview.widget.CardView
-        android:id="@+id/cardProfile"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="140dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp"
-        app:cardBackgroundColor="@color/surface"
-        app:layout_constraintTop_toTopOf="parent">
+        android:orientation="vertical">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="60dp"
-            android:paddingBottom="32dp"
-            android:paddingHorizontal="24dp"
-            android:gravity="center_horizontal">
+            android:background="@color/marque">
+
+            <View
+                android:layout_width="224dp"
+                android:layout_height="224dp"
+                android:layout_marginTop="30dp"
+                android:background="@drawable/fond_cercle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <ImageButton
+                android:id="@+id/btnRetour"
+                style="@style/Widget.PertePiece.BoutonRond"
+                android:layout_marginStart="22dp"
+                android:layout_marginTop="26dp"
+                android:contentDescription="Retour"
+                android:src="@drawable/ic_retour"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <!-- Les initiales répètent le nom : inutiles au lecteur d'écran -->
+            <TextView
+                android:id="@+id/tvInitiales"
+                android:layout_width="116dp"
+                android:layout_height="116dp"
+                android:layout_marginTop="80dp"
+                android:background="@drawable/fond_initiales"
+                android:fontFamily="@font/figtree_extrabold"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/texte"
+                app:autoSizeMaxTextSize="42sp"
+                app:autoSizeTextType="uniform"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="AF" />
 
             <TextView
                 android:id="@+id/tvUserName"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="18dp"
+                android:accessibilityHeading="true"
+                android:gravity="center"
                 android:text="Chargement..."
-                android:textSize="22sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary"/>
+                android:textAppearance="@style/TextAppearance.PertePiece.Titre"
+                android:textColor="@color/white"
+                android:textSize="30sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvInitiales"
+                tools:targetApi="p"
+                tools:text="Awa Fictive" />
 
+            <!-- La marge du bas compte les 28 dp cachés par le panneau -->
             <TextView
                 android:id="@+id/tvUserEmail"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="email@exemple.com"
-                android:textSize="14sp"
-                android:textColor="@color/text_secondary"
-                android:layout_marginTop="4dp"/>
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="80dp"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.PertePiece.Texte"
+                android:textColor="@color/texte_sur_marque"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvUserName"
+                tools:text="awa@exemple.com" />
 
             <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/divider"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="24dp"/>
+                style="@style/Widget.PertePiece.HautDuPanneau"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <Button
-                android:id="@+id/btnLogout"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:text="Se déconnecter"
-                android:textColor="#C0392B"
-                android:textStyle="bold"
-                android:backgroundTint="#FDECE8"
-                app:icon="@android:drawable/ic_lock_power_off"
-                app:iconTint="#C0392B"
-                app:iconGravity="textStart"
-                app:cornerRadius="12dp"
-                android:elevation="0dp"
-                android:stateListAnimator="@null"/>
-
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
-
-    <androidx.cardview.widget.CardView
-        android:layout_width="100dp"
-        android:layout_height="100dp"
-        app:cardCornerRadius="50dp"
-        app:cardElevation="6dp"
-        android:layout_marginTop="-50dp"
-        app:layout_constraintStart_toStartOf="@+id/cardProfile"
-        app:layout_constraintEnd_toEndOf="@+id/cardProfile"
-        app:layout_constraintTop_toTopOf="@+id/cardProfile">
-
-        <ImageView
-            android:id="@+id/imgAvatar"
+        <LinearLayout
+            android:id="@+id/panneau"
+            style="@style/Widget.PertePiece.Panneau"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:src="@android:drawable/sym_def_app_icon"
-            android:background="#E1E5EA"
-            android:scaleType="centerCrop"
-            android:padding="20dp"
-            app:tint="@color/primary"/>
-    </androidx.cardview.widget.CardView>
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/fond_encart_doux"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:text="Vos photos sont privées"
+                    android:textAppearance="@style/TextAppearance.PertePiece.SousTitre"
+                    android:textSize="18sp"
+                    tools:targetApi="p" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Seuls vous et les agents de PertePiece pouvez les voir."
+                    android:textAppearance="@style/TextAppearance.PertePiece.Texte"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnPolitique"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="?attr/selectableItemBackground"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical"
+                android:minHeight="60dp"
+                android:paddingVertical="6dp"
+                android:text="Politique de confidentialité"
+                android:textAppearance="@style/TextAppearance.PertePiece.Lien"
+                android:textColor="@color/texte"
+                android:textSize="17sp"
+                app:drawableEndCompat="@drawable/ic_suite"
+                app:drawableStartCompat="@drawable/pastille_bouclier" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLogout"
+                style="@style/Widget.PertePiece.GrosBouton.Deconnexion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Se déconnecter" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

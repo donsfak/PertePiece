@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Extrait de naissance : docs/design/sources/detail-rejetee.html, réduit à la taille du passeport de dessin_passeport -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="194dp"
+    android:height="220dp"
+    android:viewportWidth="194"
+    android:viewportHeight="220">
+    <group
+        android:translateX="-196"
+        android:translateY="-110">
+        <path
+            android:fillColor="@color/marque_cercle"
+            android:pathData="M196,250a126,126 0 1,0 252,0a126,126 0 1,0 -252,0z" />
+        <group
+            android:pivotX="310"
+            android:pivotY="230"
+            android:rotation="8">
+            <group
+                android:scaleX="0.76"
+                android:scaleY="0.76"
+                android:translateX="253"
+                android:translateY="120">
+                <path
+                    android:fillColor="#00484D"
+                    android:pathData="M14,12h104l36,36v190H14z" />
+                <path
+                    android:fillColor="#D3EEEF"
+                    android:pathData="M6,4h104l36,36v190H6z" />
+                <path
+                    android:fillColor="#7CCFD2"
+                    android:pathData="M110,4v36h36z" />
+                <path
+                    android:pathData="M28,66h70M28,90h94M28,114h94M28,138h60"
+                    android:strokeWidth="9"
+                    android:strokeColor="#2C979C"
+                    android:strokeLineCap="round" />
+            </group>
+        </group>
+    </group>
+</vector>

@@ -4,7 +4,7 @@ Référence validée. `images/` montre le résultat attendu, `sources/` donne le
 
 En cas de différence, l'ordre est : ce fichier, puis `sources/`, puis `images/`.
 
-Les images sont antérieures à deux corrections : le bord des champs (`#7C84AE`, contraste de 3,6 au lieu de 1,6) et la phrase de la politique sur ce que gardent les agents.
+Les images sont antérieures à quatre corrections : le bord des champs (`#7C84AE`, contraste de 3,6 au lieu de 1,6), la phrase de la politique sur ce que gardent les agents, et, pour l'accueil, le titre et le contenu d'une ligne de la liste.
 
 ## Principe
 
@@ -51,6 +51,8 @@ La couleur suit la pièce : vignette de la liste, choix du formulaire, haut du d
 
 Le statut est toujours écrit, jamais donné par la couleur seule.
 
+Une rejetée est **remplacée** dès que le citoyen a créé une déclaration plus récente pour le même type de pièce, quel que soit le statut de celle-ci. Sa phrase dans la liste devient « Rejetée » : il n'y a plus rien à refaire. « Autre pièce » compte comme un seul type.
+
 ## Typographie et formes
 
 - Figtree (licence OFL), incluse dans l'app et le dashboard avec sa licence. Aucun chargement depuis Google.
@@ -71,11 +73,20 @@ Le statut est toujours écrit, jamais donné par la couleur seule.
 
 ## Écrans et états non dessinés
 
-- **Phrase de l'accueil**, d'après la première situation trouvée : une rejetée (« Votre passeport est à refaire. »), une en traitement (« Votre passeport est en cours d'examen. »), une en attente (« Votre passeport est bien reçu. »), sinon « Tout est à jour. ». Accorde le texte avec la pièce (votre carte d'identité est bien reçue).
+- **Titre de l'accueil**, d'après la première situation trouvée, puis la déclaration la plus récente :
+  1. une rejetée non remplacée : « Votre déclaration est à refaire. » ;
+  2. une en traitement : « Votre déclaration est en cours d'examen. » ;
+  3. une en attente : « Votre déclaration est bien reçue. » ;
+  4. sinon : « Tout est à jour. ».
+
+  Le titre parle toujours de la déclaration : « Votre passeport est bien reçu » ferait croire que la pièce est retrouvée. Une petite ligne au-dessus donne la pièce (« Passeport », « Autre pièce »), sauf pour « Tout est à jour. ». Le lecteur d'écran lit la pièce, puis le titre.
+- **Dessin de l'accueil** : la pièce du titre. Les pièces ensemble s'il n'y en a pas, ou pour « Autre pièce ».
+- **Ligne de la liste** : vignette de la pièce, nom, statut, puis « 20/12/2026 · Cocody » en petit. Un lieu trop long est coupé en fin de ligne, jamais la date. La photo se voit dans le dossier.
 - **Bonjour** : le nom complet du profil. Ne devine pas le prénom.
-- **Liste vide** : dessin des pièces, « Vous n'avez aucune déclaration. », et le gros bouton.
-- **Hors ligne et chargement** : garde les messages et « Réessayer » actuels, dans le nouveau style, au-dessus de la liste.
-- **Recherche** : le bouton rond ouvre le champ sur place.
+- **Liste vide** : dessin des pièces, « Vous n'avez aucune déclaration. » comme titre, et le gros bouton.
+- **Hors ligne et chargement** : garde les messages et « Réessayer » actuels, dans le nouveau style, au-dessus de la liste. « Réessayer » est amené à l'écran s'il est plus bas ou plus haut. Aucun titre avant le premier chargement réussi : une liste pas encore lue n'est pas une liste vide.
+- **Recherche** : le bouton rond ouvre le champ sur place, et devient une croix qui le vide et le ferme. Elle reste active quand la liste est relue, et ignore les majuscules et les accents.
+- **Défilement** : l'en-tête bleu de l'accueil défile avec la liste, le gros bouton reste en bas. Il disparaît tant que le clavier est ouvert : sur un petit écran, il couvrirait les résultats.
 - **Dossier en attente** : « Votre déclaration est bien reçue », avec « Modifier », « Je l'ai retrouvé » et « Supprimer ».
 - **Dossier validé** : « Votre déclaration est validée », les trois étapes remplies, et le rappel que ce n'est pas un document officiel.
 - **Dossier retrouvé** : « Bonne nouvelle, vous l'avez retrouvé », avec « Supprimer ».
@@ -94,7 +105,7 @@ Le statut est toujours écrit, jamais donné par la couleur seule.
 
 ## Limites
 
-- Les règles de la base, `Comptes`, `DepotDeclarations` et les tests ne changent pas : c'est une refonte visuelle.
+- Les règles de la base, `Comptes`, `DepotDeclarations` et les tests ne changent pas : c'est une refonte visuelle. Seule exception, à l'étape 2 : les deux tests de la ligne de la liste suivent son nouveau contenu.
 - L'app reste en vues XML. Pas de passage à Compose.
 - Données fictives dans toutes les captures.
 
