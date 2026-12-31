@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Permis de conduire : docs/design/sources/connexion.html, dans le cadre de dessin_passeport -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="194dp"
+    android:height="220dp"
+    android:viewportWidth="194"
+    android:viewportHeight="220">
+    <group
+        android:translateX="-196"
+        android:translateY="-110">
+        <path
+            android:fillColor="@color/marque_cercle"
+            android:pathData="M196,250a126,126 0 1,0 252,0a126,126 0 1,0 -252,0z" />
+    </group>
+    <group
+        android:translateX="-182"
+        android:translateY="-123">
+        <group
+            android:pivotX="302"
+            android:pivotY="251"
+            android:rotation="-9">
+            <path
+                android:fillColor="#FF9DB6"
+                android:pathData="M244,204h116a12,12 0 0,1 12,12v70a12,12 0 0,1 -12,12h-116a12,12 0 0,1 -12,-12v-70a12,12 0 0,1 12,-12z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M250,236a14,14 0 1,0 28,0a14,14 0 1,0 -28,0z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M244,278a20,20 0 0,1 40,0z" />
+            <path
+                android:pathData="M302,232h50M302,252h34"
+                android:strokeWidth="7"
+                android:strokeColor="#8C1F42"
+                android:strokeLineCap="round" />
+        </group>
+    </group>
+</vector>

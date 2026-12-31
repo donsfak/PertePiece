@@ -64,22 +64,22 @@ class StatutsEcransTest {
     }
 
     @Test
-    fun laListeMontreLeLibelleEtLaCouleurDeChaqueStatut() {
+    fun laListeMontreLaPhraseEtLaCouleurDeChaqueStatut() {
+        val phrases = mapOf(
+            "EN_ATTENTE" to "Bien reçue, en attente", "EN_TRAITEMENT" to "Un agent l'examine", "VALIDEE" to "Validée",
+            "REJETEE" to "Rejetée, à refaire", "RETROUVE" to "Retrouvée", "INCONNU" to "Statut inconnu"
+        )
         ouvrirDetail("EN_ATTENTE").use { scenario ->
             scenario.onActivity { ecran ->
                 val statuts = StatutDeclaration.entries
-                val adapter = DeclarationAdapter(statuts.map { declaration(it.name) }) {}
+                val adapter = DeclarationAdapter(statuts.map { LigneAccueil(declaration(it.name), remplacee = false) }) {}
                 // Une seule ligne, réutilisée comme dans la vraie liste
                 val ligne = adapter.onCreateViewHolder(FrameLayout(ecran), 0)
                 statuts.forEachIndexed { position, statut ->
                     adapter.onBindViewHolder(ligne, position)
-                    assertEquals(statut.libelle, ligne.tvStatus.text.toString())
+                    assertEquals(phrases[statut.name], ligne.tvStatus.text.toString())
                     assertEquals(
-                        ContextCompat.getColor(ecran, statut.couleurTexte), ligne.tvStatus.currentTextColor
-                    )
-                    assertEquals(
-                        ContextCompat.getColor(ecran, statut.couleurFond),
-                        ligne.tvStatus.backgroundTintList?.defaultColor
+                        ContextCompat.getColor(ecran, statut.couleurListe), ligne.tvStatus.currentTextColor
                     )
                 }
             }

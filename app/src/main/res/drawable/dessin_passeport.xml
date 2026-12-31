@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Passeport : docs/design/sources/accueil.html, à partir de x = 196 et y = 110 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="194dp"
+    android:height="220dp"
+    android:viewportWidth="194"
+    android:viewportHeight="220">
+    <group
+        android:translateX="-196"
+        android:translateY="-110">
+        <path
+            android:fillColor="@color/marque_cercle"
+            android:pathData="M196,250a126,126 0 1,0 252,0a126,126 0 1,0 -252,0z" />
+        <group
+            android:pivotX="310"
+            android:pivotY="230"
+            android:rotation="9">
+            <path
+                android:fillColor="#4D1026"
+                android:pathData="M268,128h98a12,12 0 0,1 12,12v152a12,12 0 0,1 -12,12h-98a12,12 0 0,1 -12,-12v-152a12,12 0 0,1 12,-12z" />
+            <path
+                android:fillColor="#8E2A4C"
+                android:pathData="M261,121h98a12,12 0 0,1 12,12v152a12,12 0 0,1 -12,12h-98a12,12 0 0,1 -12,-12v-152a12,12 0 0,1 12,-12z" />
+            <path
+                android:fillColor="#B4476B"
+                android:pathData="M254,121h1a5,5 0 0,1 5,5v166a5,5 0 0,1 -5,5h-1a5,5 0 0,1 -5,-5v-166a5,5 0 0,1 5,-5z" />
+            <path
+                android:pathData="M288,184a26,26 0 1,0 52,0a26,26 0 1,0 -52,0zM303,184a11,26 0 1,0 22,0a11,26 0 1,0 -22,0zM288,184h52M293,170h42M293,198h42"
+                android:strokeWidth="3.5"
+                android:strokeColor="#F2C879"
+                android:strokeLineCap="round" />
+            <path
+                android:pathData="M290,230h48M298,244h32"
+                android:strokeWidth="5"
+                android:strokeColor="#F2C879"
+                android:strokeLineCap="round" />
+        </group>
+    </group>
+</vector>

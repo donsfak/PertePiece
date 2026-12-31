@@ -18,6 +18,12 @@
     <color name="encart">#FFF3CF</color>
     <color name="fond_doux">#EEF0FA</color>
     <color name="fond_icone">#E1E5FF</color>
+    <!-- Texte de chaque statut, sur blanc -->
+    <color name="statut_attente">#6B4700</color>
+    <color name="statut_traitement">#2438C9</color>
+    <color name="statut_validee">#0B5A31</color>
+    <color name="statut_rejetee">#8F1D16</color>
+    <color name="statut_retrouve">#3C4266</color>
 
     <!-- ═══════════════════════════════════════════════════════════════
          PertePiece - Complete Color Palette

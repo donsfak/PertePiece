@@ -10,20 +10,40 @@ enum class StatutDeclaration(
     val libelle: String,
     @ColorRes val couleurTexte: Int,
     @ColorRes val couleurFond: Int,
+    /** Pour la liste de l'accueil, avec la couleur de la refonte. */
+    val phraseListe: String,
+    @ColorRes val couleurListe: Int,
     val modifiable: Boolean = false,
     val supprimable: Boolean = false
 ) {
     EN_ATTENTE(
         "En attente", R.color.status_pending, R.color.status_pending_background,
+        "Bien reçue, en attente", R.color.statut_attente,
         modifiable = true, supprimable = true
     ),
-    EN_TRAITEMENT("En traitement", R.color.status_processing, R.color.status_processing_background),
-    VALIDEE("Validée", R.color.status_found, R.color.status_found_background),
-    REJETEE("Rejetée", R.color.status_rejected, R.color.status_rejected_background),
-    RETROUVE("Retrouvé", R.color.status_found, R.color.status_found_background, supprimable = true),
+    EN_TRAITEMENT(
+        "En traitement", R.color.status_processing, R.color.status_processing_background,
+        "Un agent l'examine", R.color.statut_traitement
+    ),
+    VALIDEE(
+        "Validée", R.color.status_found, R.color.status_found_background,
+        "Validée", R.color.statut_validee
+    ),
+    REJETEE(
+        "Rejetée", R.color.status_rejected, R.color.status_rejected_background,
+        "Rejetée, à refaire", R.color.statut_rejetee
+    ),
+    RETROUVE(
+        "Retrouvé", R.color.status_found, R.color.status_found_background,
+        "Retrouvée", R.color.statut_retrouve,
+        supprimable = true
+    ),
 
     /** Absent de la base : un statut ajouté plus tard, que cette version de l'app ne connaît pas. */
-    INCONNU("Statut inconnu", R.color.status_unknown, R.color.status_unknown_background);
+    INCONNU(
+        "Statut inconnu", R.color.status_unknown, R.color.status_unknown_background,
+        "Statut inconnu", R.color.texte_secondaire
+    );
 
     companion object {
         fun depuis(code: String?): StatutDeclaration =
