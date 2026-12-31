@@ -18,6 +18,16 @@
     <color name="encart">#FFF3CF</color>
     <color name="fond_doux">#EEF0FA</color>
     <color name="fond_icone">#E1E5FF</color>
+    <color name="fond_photo">#F5F6FF</color>
+    <color name="bord_photo">#8C99F0</color>
+    <!-- Chaque pièce, et le texte écrit dessus -->
+    <color name="piece_carte">#FF9A2E</color>
+    <color name="sur_piece_carte">#2B1500</color>
+    <color name="piece_passeport">#7A1F3D</color>
+    <color name="piece_permis">#FF9DB6</color>
+    <color name="sur_piece_permis">#3D0A1B</color>
+    <color name="piece_extrait">#006A70</color>
+    <color name="piece_autre">#E4E2EC</color>
     <!-- Texte de chaque statut, sur blanc -->
     <color name="statut_attente">#6B4700</color>
     <color name="statut_traitement">#2438C9</color>

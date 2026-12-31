@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- docs/design/sources/formulaire.html -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="26"
+    android:viewportHeight="26">
+    <path
+        android:fillColor="@color/repere"
+        android:pathData="M0,13a13,13 0 1,0 26,0a13,13 0 1,0 -26,0z" />
+    <path
+        android:pathData="M7.5,13.5l4,4l7.5,-8.5"
+        android:strokeWidth="3"
+        android:strokeColor="@color/texte"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

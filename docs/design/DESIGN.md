@@ -91,7 +91,12 @@ Une rejetée est **remplacée** dès que le citoyen a créé une déclaration pl
 - **Dossier validé** : « Votre déclaration est validée », les trois étapes remplies, et le rappel que ce n'est pas un document officiel.
 - **Dossier retrouvé** : « Bonne nouvelle, vous l'avez retrouvé », avec « Supprimer ».
 - **Sans photo** : aucune zone vide, la description prend toute la largeur.
-- **Modification** : le même formulaire, rempli, avec « Enregistrer ».
+- **Modification** : le même formulaire, rempli, avec « Modifiez votre déclaration » comme titre, « Pièce perdue » au-dessus des tuiles et « Enregistrer ».
+- **Choix de la pièce** : aucune au départ. La coche montre le choix, car le bord jaune se voit mal sur une tuile claire. Une seule colonne, date et lieu compris, quand « Passeport » et sa coche ne tiennent pas à deux : sous 350 dp, ou sous 400 dp avec la police à 130 %.
+- **Photo choisie** : montrée entière à la place de « Ajouter une photo », avec « Changer » et « Retirer ». Une photo déjà enregistrée a seulement « Changer », puis « Garder l'ancienne » une fois remplacée. Si elle ne se charge pas, un texte dit qu'elle est bien enregistrée.
+- **Photo illisible après une fermeture de l'app** : « Choisissez votre photo à nouveau » reste écrit dans la page, et rien ne part avant un nouveau choix ou « Continuer sans photo ».
+- **Envoi du formulaire** : « Envoi en cours… » dans le bouton, sans l'éclaircir. Champs et retour bloqués : une correction faite à ce moment serait perdue sans le dire.
+- **Quitter le formulaire** : « Quitter sans envoyer ? », avec « Rester » et « Quitter », si quelque chose a été saisi ou changé.
 - **Nouveau mot de passe** : comme l'inscription, avec deux champs.
 - **Faire une nouvelle déclaration** (dossier rejeté) : ouvre le formulaire avec la pièce, la date, le lieu et la description repris, mais sans la photo. Le dossier rejeté ne change pas.
 
