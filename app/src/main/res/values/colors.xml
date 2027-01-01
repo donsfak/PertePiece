@@ -20,14 +20,24 @@
     <color name="fond_icone">#E1E5FF</color>
     <color name="fond_photo">#F5F6FF</color>
     <color name="bord_photo">#8C99F0</color>
-    <!-- Chaque pièce, et le texte écrit dessus -->
+    <color name="fond_motif">#FFE9E5</color>
+    <color name="texte_motif">#3B1512</color>
+    <color name="etape_a_venir">#E1E5F5</color>
+    <!-- Chaque pièce, le texte écrit dessus, et le bouton rond posé dessus -->
     <color name="piece_carte">#FF9A2E</color>
     <color name="sur_piece_carte">#2B1500</color>
+    <color name="bouton_carte">#FFB765</color>
     <color name="piece_passeport">#7A1F3D</color>
+    <color name="sur_piece_passeport_doux">#FFE3EC</color>
+    <color name="bouton_passeport">#9C2F54</color>
     <color name="piece_permis">#FF9DB6</color>
     <color name="sur_piece_permis">#3D0A1B</color>
+    <color name="bouton_permis">#FFC1D1</color>
     <color name="piece_extrait">#006A70</color>
+    <color name="sur_piece_extrait_doux">#D9F4F5</color>
+    <color name="bouton_extrait">#00858C</color>
     <color name="piece_autre">#E4E2EC</color>
+    <color name="bouton_autre">#F6F5FA</color>
     <!-- Texte de chaque statut, sur blanc -->
     <color name="statut_attente">#6B4700</color>
     <color name="statut_traitement">#2438C9</color>
@@ -95,24 +105,8 @@
     <color name="text_link">#14B8A6</color>
 
     <!-- ─────────────────────────────────────────────────────────────────
-         STATUS BADGE COLORS
-         Clear visual feedback for declaration states
-         ───────────────────────────────────────────────────────────────── -->
-    <color name="status_pending">#92400E</color>
-    <color name="status_pending_background">#FEF3C7</color>
-    <color name="status_found">#065F46</color>
-    <color name="status_found_background">#D1FAE5</color>
-    <color name="status_rejected">#991B1B</color>
-    <color name="status_rejected_background">#FEE2E2</color>
-    <color name="status_processing">#1E40AF</color>
-    <color name="status_processing_background">#DBEAFE</color>
-    <color name="status_unknown">#334155</color>
-    <color name="status_unknown_background">#F1F5F9</color>
-
-    <!-- ─────────────────────────────────────────────────────────────────
          UTILITY COLORS
          ───────────────────────────────────────────────────────────────── -->
-    <color name="divider">#E2E8F0</color>
     <color name="ripple_light">#1A115E59</color>
     <color name="ripple_dark">#33FFFFFF</color>
     <color name="scrim">#80000000</color>

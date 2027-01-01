@@ -49,7 +49,7 @@ class DatesEcransTest {
     @Test
     fun leDetailAfficheLaDateEnFrancais() {
         val intent = ecran(DeclarationDetailsActivity::class.java, "DECLARATION_JSON")
-        assertEquals("05/01/2026", dateDe(intent, R.id.tvDate))
+        assertEquals("Perdue le 05/01/2026", dateDe(intent, R.id.tvDate))
     }
 
     @Test

@@ -37,7 +37,7 @@ class StatutsEcransTest {
                 .putExtra("DECLARATION_JSON", Json.encodeToString(declaration(statut)))
         )
 
-    /** Ce que l'écran de détail montre : libellé, motif, puis les boutons visibles. */
+    /** Ce que l'écran de détail montre : titre, motif, puis les boutons visibles. */
     private fun detail(statut: String): List<Any?> {
         lateinit var vu: List<Any?>
         ouvrirDetail(statut).use { scenario ->
@@ -46,7 +46,7 @@ class StatutsEcransTest {
                 vu = listOf(
                     ecran.findViewById<TextView>(R.id.tvStatus).text.toString(),
                     ecran.findViewById<TextView>(R.id.tvMotif).text.toString().takeIf { visible(R.id.blocMotif) },
-                    visible(R.id.btnEdit), visible(R.id.btnMarkFound), visible(R.id.btnDelete)
+                    visible(R.id.btnEdit), visible(R.id.btnNouvelle), visible(R.id.btnMarkFound), visible(R.id.btnDelete)
                 )
             }
         }
@@ -55,12 +55,12 @@ class StatutsEcransTest {
 
     @Test
     fun leDetailSuitLeStatut() {
-        //                   libellé, motif, modifier, marquer retrouvé, supprimer
-        assertEquals(listOf("En attente", null, true, true, true), detail("EN_ATTENTE"))
-        assertEquals(listOf("En traitement", null, false, true, false), detail("EN_TRAITEMENT"))
-        assertEquals(listOf("Validée", null, false, true, false), detail("VALIDEE"))
-        assertEquals(listOf("Rejetée", "Photo illisible", false, true, false), detail("REJETEE"))
-        assertEquals(listOf("Retrouvé", null, false, false, true), detail("RETROUVE"))
+        //                   titre, motif, modifier, faire une nouvelle déclaration, marquer retrouvé, supprimer
+        assertEquals(listOf("Votre déclaration est bien reçue", null, true, false, true, true), detail("EN_ATTENTE"))
+        assertEquals(listOf("Un agent examine votre dossier", null, false, false, true, false), detail("EN_TRAITEMENT"))
+        assertEquals(listOf("Votre déclaration est validée", null, false, false, true, false), detail("VALIDEE"))
+        assertEquals(listOf("Cette déclaration est rejetée", "Photo illisible", false, true, true, false), detail("REJETEE"))
+        assertEquals(listOf("Bonne nouvelle, vous l'avez retrouvée", null, false, false, false, true), detail("RETROUVE"))
     }
 
     @Test
@@ -104,11 +104,11 @@ class StatutsEcransTest {
             scenario.onActivity { it.findViewById<View>(R.id.btnMarkFound).performClick() }
             attendreTexte("C'est définitif")
 
-            attendreTexte("NON")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            attendreTexte("Annuler")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK)
 
             attendreTexte("C'est définitif", present = false)
             scenario.onActivity {
-                assertEquals("Validée", it.findViewById<TextView>(R.id.tvStatus).text.toString())
+                assertEquals("Votre déclaration est validée", it.findViewById<TextView>(R.id.tvStatus).text.toString())
                 assertEquals(true, it.findViewById<View>(R.id.btnMarkFound).isEnabled) // Rien n'est parti
             }
         }

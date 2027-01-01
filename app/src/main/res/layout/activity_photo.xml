@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le bouton est au-dessus de la photo, pas sur elle : elle se voit entière -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ecranPhoto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black"
+    android:orientation="vertical">
+
+    <ImageButton
+        android:id="@+id/btnFermer"
+        style="@style/Widget.PertePiece.BoutonRond"
+        android:layout_marginStart="22dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp"
+        android:contentDescription="Fermer la photo"
+        android:src="@drawable/ic_fermer"
+        app:tint="@color/white" />
+
+    <ImageView
+        android:id="@+id/photoEntiere"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:contentDescription="Photo jointe à la déclaration"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/tvPhotoIndisponible"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:paddingHorizontal="24dp"
+        android:text="@string/photo_indisponible"
+        android:textAppearance="@style/TextAppearance.PertePiece.Texte"
+        android:textColor="@color/white"
+        android:visibility="gone" />
+</LinearLayout>

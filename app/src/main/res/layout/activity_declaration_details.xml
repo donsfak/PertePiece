@@ -1,260 +1,317 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/white"
+    android:fillViewport="true">
 
-    <View
-        android:id="@+id/headerView"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="220dp"
-        android:background="@color/primary"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ImageButton
-        android:id="@+id/btnBack"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="48dp"
-        android:layout_marginStart="24dp"
-        android:background="@drawable/bg_input_field"
-        android:backgroundTint="#30FFFFFF"
-        android:padding="8dp"
-        android:src="@android:drawable/ic_menu_revert"
-        app:tint="@color/on_primary"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/headerTitle"
-        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Détails"
-        android:textColor="@color/on_primary"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="@+id/btnBack"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/btnBack" />
+        android:orientation="vertical">
 
-    <ImageButton
-        android:id="@+id/btnEdit"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="48dp"
-        android:layout_marginEnd="24dp"
-        android:background="@drawable/bg_input_field"
-        android:backgroundTint="#30FFFFFF"
-        android:padding="8dp"
-        android:src="@android:drawable/ic_menu_edit"
-        app:tint="@color/on_primary"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="24dp"
-        android:fillViewport="true"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/headerTitle">
-
-        <LinearLayout
+        <!-- Les couleurs et le dessin sont ceux de la pièce : voir EnTeteDossier -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/enTete"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingBottom="40dp">
+            android:minHeight="314dp"
+            tools:background="@color/piece_passeport">
 
-            <androidx.cardview.widget.CardView
+            <Space
+                android:id="@+id/debutDuDessin"
+                android:layout_width="12dp"
+                android:layout_height="1dp"
+                app:layout_constraintEnd_toEndOf="@+id/blocTitre"
+                app:layout_constraintTop_toTopOf="@+id/blocTitre" />
+
+            <ImageView
+                android:id="@+id/dessinPiece"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:importantForAccessibility="no"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="1"
+                app:layout_constraintStart_toStartOf="@+id/debutDuDessin"
+                app:layout_constraintWidth_max="wrap"
+                tools:src="@drawable/dossier_passeport" />
+
+            <ImageButton
+                android:id="@+id/btnRetour"
+                style="@style/Widget.PertePiece.BoutonRond"
+                android:layout_marginStart="22dp"
+                android:layout_marginTop="26dp"
+                android:contentDescription="Retour"
+                android:src="@drawable/ic_retour"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <!-- Lu d'un seul tenant : la pièce, la date, le lieu. La marge du bas compte les 28 dp cachés par le panneau -->
+            <LinearLayout
+                android:id="@+id/blocTitre"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="26dp"
+                android:layout_marginBottom="48dp"
+                android:accessibilityHeading="true"
+                android:orientation="vertical"
+                android:screenReaderFocusable="true"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/btnRetour"
+                app:layout_constraintVertical_bias="0"
+                tools:targetApi="p">
+
+                <TextView
+                    android:id="@+id/tvDocType"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:textAppearance="@style/TextAppearance.PertePiece.Titre"
+                    android:textSize="34sp"
+                    app:lineHeight="37sp"
+                    tools:text="Passeport"
+                    tools:textColor="@color/white" />
+
+                <TextView
+                    android:id="@+id/tvDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.PertePiece.Texte"
+                    tools:text="Perdu le 12/12/2026"
+                    tools:textColor="@color/sur_piece_passeport_doux" />
+
+                <TextView
+                    android:id="@+id/tvLocation"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.PertePiece.Texte"
+                    tools:text="Plateau"
+                    tools:textColor="@color/sur_piece_passeport_doux" />
+            </LinearLayout>
+
+            <View
+                style="@style/Widget.PertePiece.HautDuPanneau"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <LinearLayout
+            android:id="@+id/panneau"
+            style="@style/Widget.PertePiece.Panneau"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <!-- Annoncé quand il change, après « Je l'ai retrouvé » par exemple -->
+            <TextView
+                android:id="@+id/tvStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@color/surface">
+                android:accessibilityHeading="true"
+                android:accessibilityLiveRegion="polite"
+                android:fontFamily="@font/figtree_extrabold"
+                android:textColor="@color/statut_traitement"
+                android:textSize="23sp"
+                tools:targetApi="p"
+                tools:text="Un agent examine votre dossier" />
 
-                <LinearLayout
+            <TextView
+                android:id="@+id/tvExplication"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textAppearance="@style/TextAppearance.PertePiece.Texte"
+                tools:text="Vous n'avez rien à faire pour l'instant. La décision s'affichera ici." />
+
+            <!-- L'une sous l'autre si la place manque : voir dossierEnColonnes -->
+            <LinearLayout
+                android:id="@+id/etapes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:divider="@drawable/espace_etapes"
+                android:focusable="false"
+                android:orientation="horizontal"
+                android:screenReaderFocusable="true"
+                android:showDividers="middle"
+                tools:targetApi="p">
+
+                <include layout="@layout/etape_dossier" />
+
+                <include layout="@layout/etape_dossier" />
+
+                <include layout="@layout/etape_dossier" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/blocMotif"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/fond_motif"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="18dp"
+                android:visibility="gone">
+
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:fontFamily="@font/figtree_bold"
+                    android:text="Le motif"
+                    android:textColor="@color/statut_rejetee"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/tvMotif"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textAppearance="@style/TextAppearance.PertePiece.Texte"
+                    android:textColor="@color/texte_motif"
+                    tools:text="La photo jointe est illisible." />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvPhotoIndisponible"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/fond_encart_doux"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="18dp"
+                android:text="@string/photo_indisponible"
+                android:textAppearance="@style/TextAppearance.PertePiece.Texte"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/photoEtDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:divider="@drawable/espace_photo"
+                android:orientation="horizontal"
+                android:showDividers="middle">
+
+                <!-- Un appui montre la photo entière, une fois chargée -->
+                <FrameLayout
+                    android:id="@+id/cadrePhoto"
+                    android:layout_width="116dp"
+                    android:layout_height="116dp"
+                    android:background="@drawable/fond_encart_doux"
+                    android:contentDescription="Agrandir la photo jointe"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:fontFamily="@font/figtree_regular"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:text="Photo jointe"
+                        android:textColor="@color/texte_aide"
+                        android:textSize="15sp" />
 
                     <ImageView
                         android:id="@+id/ivDetailImage"
                         android:layout_width="match_parent"
-                        android:layout_height="220dp"
-                        android:background="#EEEEEE"
-                        android:scaleType="centerCrop"
-                        android:src="@android:drawable/ic_menu_gallery" />
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop" />
 
-                    <LinearLayout
+                    <ImageView
+                        android:id="@+id/icAgrandir"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|end"
+                        android:layout_margin="6dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_agrandir"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/blocDescription"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="24dp">
+                        android:accessibilityHeading="true"
+                        android:text="Description"
+                        android:textAppearance="@style/TextAppearance.PertePiece.SousTitre"
+                        android:textSize="18sp"
+                        tools:targetApi="p" />
 
-                        <androidx.cardview.widget.CardView
-                            android:id="@+id/cvStatusBadge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            app:cardCornerRadius="8dp"
-                            app:cardBackgroundColor="#FFF3E0"
-                            app:cardElevation="0dp">
-                            <TextView
-                                android:id="@+id/tvStatus"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:paddingHorizontal="12dp"
-                                android:paddingVertical="6dp"
-                                android:text="EN ATTENTE"
-                                android:textColor="#FF9800"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
-                        </androidx.cardview.widget.CardView>
-
-                        <LinearLayout
-                            android:id="@+id/blocMotif"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            android:background="@color/status_rejected_background"
-                            android:orientation="vertical"
-                            android:padding="12dp"
-                            android:visibility="gone">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Motif du rejet"
-                                android:textColor="@color/status_rejected"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tvMotif"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:lineSpacingExtra="4dp"
-                                android:textColor="@color/text_primary"
-                                android:textSize="14sp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvDocType"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            android:text="Passeport Biométrique"
-                            android:textColor="@color/text_primary"
-                            android:textSize="22sp"
-                            android:textStyle="bold" />
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginVertical="16dp"
-                            android:background="@color/divider" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:src="@android:drawable/ic_menu_my_calendar"
-                                app:tint="@color/text_secondary"/>
-
-                            <TextView
-                                android:id="@+id/tvDate"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:text="26 Dec 2025"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="14sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:src="@android:drawable/ic_menu_mapmode"
-                                app:tint="@color/text_secondary"/>
-
-                            <TextView
-                                android:id="@+id/tvLocation"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:text="Abidjan, Plateau"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="14sp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="24dp"
-                            android:text="Description"
-                            android:textColor="@color/text_primary"
-                            android:textStyle="bold"
-                            android:textSize="14sp" />
-
-                        <TextView
-                            android:id="@+id/tvDescription"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="J'ai oublié mon passeport dans un taxi rouge..."
-                            android:textColor="@color/text_secondary"
-                            android:lineSpacingExtra="4dp"
-                            android:textSize="14sp" />
-
-                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/tvDescription"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/TextAppearance.PertePiece.Texte"
+                        android:textSize="16sp"
+                        app:lineHeight="23sp"
+                        tools:text="Oublié à l'arrière d'un taxi, près de la gare du Plateau." />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </LinearLayout>
 
-            <Button
+            <!-- Pousse les boutons en bas quand il reste de la place. Sinon, la marge les écarte du texte -->
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="18dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEdit"
+                style="@style/Widget.PertePiece.GrosBouton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Modifier" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNouvelle"
+                style="@style/Widget.PertePiece.GrosBouton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Faire une nouvelle déclaration" />
+
+            <!-- Les deux suivants : gros bouton ou simple texte, selon le statut -->
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnMarkFound"
+                style="@style/Widget.PertePiece.GrosBouton"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="32dp"
-                android:backgroundTint="@color/secondary"
-                android:text="Marquer comme Retrouvé"
-                android:textColor="@color/on_secondary"
-                android:textStyle="bold"
-                app:cornerRadius="12dp"
-                app:icon="@android:drawable/checkbox_on_background"
-                app:iconGravity="textStart" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:accessibilityLiveRegion="polite"
+                app:rippleColor="?attr/colorControlHighlight"
+                tools:text="Je l'ai retrouvé" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDelete"
+                style="@style/Widget.PertePiece.GrosBouton.Deconnexion"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="12dp"
-                android:backgroundTint="#00FFFFFF"
-                android:text="Supprimer la déclaration"
-                android:textColor="#E74C3C"
-                android:textStyle="bold"
-                app:cornerRadius="12dp"
-                app:strokeColor="#E74C3C"
-                app:strokeWidth="1dp"
-                android:elevation="0dp"
-                android:stateListAnimator="@null"/>
-
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:accessibilityLiveRegion="polite"
+                tools:text="Supprimer" />
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- docs/design/sources/detail-rejetee.html, à partir de x = 236 et y = 66 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="154dp"
+    android:height="248dp"
+    android:viewportWidth="154"
+    android:viewportHeight="248">
+    <group
+        android:pivotX="85"
+        android:pivotY="115"
+        android:rotation="8"
+        android:translateX="10"
+        android:translateY="26">
+        <path
+            android:fillColor="#00484D"
+            android:pathData="M14,12h104l36,36v190H14z" />
+        <path
+            android:fillColor="#D3EEEF"
+            android:pathData="M6,4h104l36,36v190H6z" />
+        <path
+            android:fillColor="#7CCFD2"
+            android:pathData="M110,4v36h36z" />
+        <path
+            android:pathData="M28,66h70M28,90h94M28,114h94M28,138h60"
+            android:strokeWidth="9"
+            android:strokeColor="#2C979C"
+            android:strokeLineCap="round" />
+    </group>
+</vector>
