@@ -99,7 +99,7 @@ class MainActivity : AppCompatActivity() {
         // 4. Action : Profile
         btnProfile.setOnClickListener {
             val intent = Intent(this, ProfileActivity::class.java)
-            startActivity(intent)
+            ouverture.ouvrir { startActivity(intent) }
         }
 
         // 5. Recherche

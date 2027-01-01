@@ -2,7 +2,9 @@ package com.adam.pertepiece
 
 import android.app.Activity
 import android.app.Application
+import android.app.Instrumentation
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -482,6 +484,47 @@ class FormulaireEcranTest {
                     .single { it.text.toString() == "Quitter" }.performAction(AccessibilityNodeInfo.ACTION_CLICK)
                 attendre("Formulaire fermé") { ecran.isFinishing }
             }
+        }
+    }
+
+    @Test
+    fun unDoubleAppuiSurRetourNePoseQuUneQuestion() {
+        ActivityScenario.launch(DeclarationFormActivity::class.java).use { scenario ->
+            val ecran = scenario.ecran()
+            outils.runOnMainSync {
+                ecran.remplir()
+                repeat(2) { ecran.vue(R.id.btnRetour).performClick() }
+            }
+            attendreALEcran("Rester").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+
+            attendre("Le formulaire, sans seconde question par-dessus") { ecran.hasWindowFocus() }
+            assertFalse(ecran.isFinishing)
+        }
+    }
+
+    /** La galerie ne s'ouvre pas : la demande est comptée, puis annulée. */
+    @Test
+    fun unDoubleAppuiSurLaPhotoNOuvreQuUneGalerie() {
+        val demandes = outils.addMonitor(
+            IntentFilter(Intent.ACTION_GET_CONTENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                addDataType("image/*")
+            },
+            Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null), true
+        )
+        try {
+            ActivityScenario.launch(DeclarationFormActivity::class.java).use { scenario ->
+                val ecran = scenario.ecran()
+                outils.runOnMainSync { repeat(2) { ecran.vue(R.id.btnAjouterPhoto).performClick() } }
+                assertEquals(1, demandes.hits)
+
+                // Une fois revenu sans photo, le bouton marche encore
+                outils.waitForIdleSync()
+                outils.runOnMainSync { ecran.vue(R.id.btnAjouterPhoto).performClick() }
+                assertEquals(2, demandes.hits)
+            }
+        } finally {
+            outils.removeMonitor(demandes)
         }
     }
 
