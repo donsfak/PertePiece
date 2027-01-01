@@ -55,6 +55,8 @@ class MainActivity : AppCompatActivity() {
 
     private val accueil = EtatAccueil()
 
+    private val ouverture = OuvertureUnique(this)
+
     /** Gardé à la rotation, comme le texte du champ : une recherche active ne doit jamais être cachée. */
     private var rechercheOuverte = false
 
@@ -81,7 +83,7 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, DeclarationDetailsActivity::class.java)
             val json = Json.encodeToString(declaration)
             intent.putExtra("DECLARATION_JSON", json)
-            startActivity(intent)
+            ouverture.ouvrir { startActivity(intent) }
         }
         recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = adapter
@@ -91,7 +93,7 @@ class MainActivity : AppCompatActivity() {
         // 3. Action : Nouvelle déclaration
         btnDeclarer.setOnClickListener {
             val intent = Intent(this, DeclarationFormActivity::class.java)
-            startActivity(intent)
+            ouverture.ouvrir { startActivity(intent) }
         }
 
         // 4. Action : Profile
