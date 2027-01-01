@@ -3,6 +3,7 @@ package com.adam.pertepiece
 import android.app.Activity
 import android.app.Application
 import android.app.Instrumentation
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
@@ -525,6 +526,39 @@ class FormulaireEcranTest {
             }
         } finally {
             outils.removeMonitor(demandes)
+        }
+    }
+
+    /** Android lève cette erreur quand aucune app ne sait choisir une image. Elle fermait l'app, et la saisie avec. */
+    @Test
+    fun sansAppPourChoisirUnePhotoLeFormulaireLeDitEtResteOuvert() {
+        var demandes = 0
+        val sansGalerie = object : Instrumentation.ActivityMonitor() {
+            override fun onStartActivity(demande: Intent): Instrumentation.ActivityResult? {
+                if (demande.action != Intent.ACTION_GET_CONTENT) return null
+                demandes++
+                throw ActivityNotFoundException()
+            }
+        }
+        outils.addMonitor(sansGalerie)
+        try {
+            ActivityScenario.launch(DeclarationFormActivity::class.java).use { scenario ->
+                val ecran = scenario.ecran()
+                outils.runOnMainSync { ecran.remplir() }
+                // Le second appui compte aussi : rien ne s'est ouvert, le bouton doit encore répondre
+                for (appui in 1..2) {
+                    outils.uiAutomation.executeAndWaitForEvent(
+                        { outils.runOnMainSync { ecran.vue(R.id.btnAjouterPhoto).performClick() } },
+                        { "Aucune app ne permet de choisir une photo." in it.text.map(CharSequence::toString) },
+                        10_000 // Le second message attend la fin du premier
+                    )
+                    assertEquals(appui, demandes)
+                }
+                assertFalse(ecran.isFinishing)
+                assertEquals("Cocody", ecran.texte(R.id.inputLocation))
+            }
+        } finally {
+            outils.removeMonitor(sansGalerie)
         }
     }
 
