@@ -1,5 +1,6 @@
 package com.adam.pertepiece
 
+import android.content.ActivityNotFoundException
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -20,6 +21,11 @@ class OuvertureUnique(ecran: AppCompatActivity) {
     fun ouvrir(faire: () -> Unit) {
         if (enCours) return
         enCours = true
-        faire()
+        try {
+            faire()
+        } catch (e: ActivityNotFoundException) {
+            enCours = false // Rien ne s'est ouvert : l'écran n'est pas quitté, donc il n'y aura pas de retour
+            throw e
+        }
     }
 }

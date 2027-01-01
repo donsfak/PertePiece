@@ -1,6 +1,7 @@
 package com.adam.pertepiece
 
 import android.app.DatePickerDialog
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Rect
@@ -90,7 +91,7 @@ class DeclarationFormActivity : AppCompatActivity() {
         findViewById<View>(R.id.apercuPhoto).clipToOutline = true // En XML, l'attribut n'existe qu'à partir d'Android 12
         inputDate.setOnClickListener { creerCalendrier(inputDate).show() }
         listOf(R.id.btnAjouterPhoto, R.id.btnChangerPhoto).forEach { id ->
-            findViewById<View>(id).setOnClickListener { ouverture.ouvrir { galerie.launch("image/*") } }
+            findViewById<View>(id).setOnClickListener { ouvrirGalerie() }
         }
         findViewById<View>(R.id.btnRetirerPhoto).setOnClickListener { etat.retirerPhoto() }
         findViewById<View>(R.id.btnEnvoyer).setOnClickListener { envoyer() }
@@ -249,6 +250,15 @@ class DeclarationFormActivity : AppCompatActivity() {
                     .putExtra(PHOTO_CHANGEE, affichage.photo != null)
             )
             finish()
+        }
+    }
+
+    private fun ouvrirGalerie() {
+        try {
+            ouverture.ouvrir { galerie.launch("image/*") }
+        } catch (e: ActivityNotFoundException) {
+            journaliser("Ouverture de la galerie", e)
+            Toast.makeText(this, "Aucune app ne permet de choisir une photo.", Toast.LENGTH_LONG).show()
         }
     }
 
