@@ -253,7 +253,7 @@
             android:background="@drawable/fond_encart_doux"
             android:paddingHorizontal="20dp"
             android:paddingVertical="18dp"
-            android:text="Votre photo est enregistrée, mais elle ne peut pas être affichée pour le moment."
+            android:text="@string/photo_indisponible"
             android:textAppearance="@style/TextAppearance.PertePiece.Texte"
             android:visibility="gone" />
 
