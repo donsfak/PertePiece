@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">PertePiece</string>
+    <string name="photo_indisponible">Votre photo est enregistrée, mais elle ne peut pas être affichée pour le moment.</string>
 </resources>

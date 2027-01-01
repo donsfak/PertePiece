@@ -1,6 +1,7 @@
 package com.adam.pertepiece
 
 import android.app.DatePickerDialog
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.net.Uri
@@ -30,17 +31,24 @@ import coil.load
 import com.adam.pertepiece.EtatFormulaire.Occupation
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.nio.ByteBuffer
 import java.time.LocalDate
 
-/** Crée une déclaration ou, avec EDIT_DECLARATION_JSON, en modifie une. */
+/** Crée une déclaration, vide ou d'après [A_REPRENDRE]. Avec [A_MODIFIER], en modifie une. */
 class DeclarationFormActivity : AppCompatActivity() {
 
     internal val etat: EtatFormulaire by viewModels()
 
     /** `null` pour une création. */
     private var aModifier: Declaration? = null
+
+    /** La photo enregistrée a changé, mais le dossier n'a pas pu relire son chemin : [aModifier] a encore l'ancien. */
+    private val photoRemplacee by lazy { intent.getBooleanExtra(PHOTO_REMPLACEE, false) }
+
+    /** Une photo est enregistrée, sans qu'on puisse la montrer. */
+    private object PhotoInconnue
 
     /** Ce que montrait le formulaire à l'ouverture, même si Android a recréé l'écran depuis. */
     private var saisieDeDepart = Saisie()
@@ -70,7 +78,8 @@ class DeclarationFormActivity : AppCompatActivity() {
         repartirEnColonnes(resources.configuration)
 
         // 1. Création ou modification
-        intent.getStringExtra("EDIT_DECLARATION_JSON")?.let { remplir(Json.decodeFromString(it)) }
+        intent.getStringExtra(A_REPRENDRE)?.let { remplir(Json.decodeFromString(it)) }
+        intent.getStringExtra(A_MODIFIER)?.let { modifier(Json.decodeFromString(it)) }
 
         // 2. Actions
         findViewById<View>(R.id.apercuPhoto).clipToOutline = true // En XML, l'attribut n'existe qu'à partir d'Android 12
@@ -139,14 +148,19 @@ class DeclarationFormActivity : AppCompatActivity() {
         repartir(findViewById(R.id.grilleDateLieu), cote = 6, hauteur = 10)
     }
 
+    /** Les champs seulement : ni l'id, ni la photo, ni le statut. */
     private fun remplir(declaration: Declaration) {
-        aModifier = declaration
         saisieDeDepart = Saisie.de(declaration).also {
             tuiles[it.piece]?.isChecked = true
             inputDate.setText(it.date)
             inputLocation.setText(it.lieu)
             inputDescription.setText(it.description)
         }
+    }
+
+    private fun modifier(declaration: Declaration) {
+        aModifier = declaration
+        remplir(declaration)
         findViewById<TextView>(R.id.tvTitre).text = "Modifiez votre déclaration"
         findViewById<View>(R.id.tvPiece).isVisible = true
     }
@@ -160,9 +174,9 @@ class DeclarationFormActivity : AppCompatActivity() {
 
     /** Photo, boutons et messages : ce que [Saisie] ne dit pas. */
     private fun afficher(affichage: EtatFormulaire.Affichage) {
-        val enregistree = aModifier?.photo
+        val enregistree = if (photoRemplacee) PhotoInconnue else aModifier?.photo
         val occupe = affichage.occupation != null
-        val photo = affichage.photo ?: enregistree.takeUnless { affichage.photoPerdue }
+        val photo: Any? = affichage.photo ?: enregistree.takeUnless { affichage.photoPerdue }
 
         // 1. Zone d'ajout, ou aperçu
         findViewById<View>(R.id.btnAjouterPhoto).apply {
@@ -224,25 +238,25 @@ class DeclarationFormActivity : AppCompatActivity() {
         }
         if (affichage.reussite != null) {
             Toast.makeText(this, affichage.reussite, Toast.LENGTH_LONG).show()
+            setResult(
+                RESULT_OK,
+                Intent().putExtra(ENREGISTREE, Json.encodeToString(affichage.enregistree))
+                    .putExtra(PHOTO_CHANGEE, affichage.photo != null)
+            )
             finish()
         }
     }
 
-    /** Pour un texte que le lecteur d'écran annonce de lui-même : le réécrire à l'identique le ferait répéter. */
-    private fun TextView.ecrire(texte: String) {
-        if (text.toString() != texte) text = texte
-    }
-
-    /** [photo] : le JPEG choisi, la photo déjà enregistrée, ou `null`. */
+    /** [photo] : le JPEG choisi, la photo déjà enregistrée, [PhotoInconnue], ou `null`. */
     private fun montrerApercu(photo: Any?) {
         if (photo == photoAffichee) return
         photoAffichee = photo
         val indisponible = findViewById<View>(R.id.tvPhotoIndisponible)
-        indisponible.isVisible = false
+        indisponible.isVisible = photo == PhotoInconnue
         findViewById<ImageView>(R.id.apercuPhoto).apply {
-            isVisible = photo != null
+            isVisible = photo != null && photo != PhotoInconnue
             when (photo) {
-                null -> {
+                null, PhotoInconnue -> {
                     dispose()
                     setImageDrawable(null)
                 }
@@ -333,5 +347,20 @@ class DeclarationFormActivity : AppCompatActivity() {
         )
         calendrier.datePicker.maxDate = System.currentTimeMillis() // Pas de perte dans le futur
         return calendrier
+    }
+
+    companion object {
+        /** La déclaration à modifier. */
+        const val A_MODIFIER = "EDIT_DECLARATION_JSON"
+
+        /** Avec [A_MODIFIER] : sa photo est l'ancienne, à ne pas montrer. */
+        const val PHOTO_REMPLACEE = "PHOTO_REMPLACEE"
+
+        /** La déclaration rejetée dont une nouvelle reprend les champs. */
+        const val A_REPRENDRE = "REPRISE_DECLARATION_JSON"
+
+        // Avec RESULT_OK : ce qui vient d'être enregistré, et si une nouvelle photo est partie avec
+        const val ENREGISTREE = "DECLARATION_ENREGISTREE_JSON"
+        const val PHOTO_CHANGEE = "PHOTO_CHANGEE"
     }
 }

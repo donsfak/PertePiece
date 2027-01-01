@@ -12,11 +12,13 @@ import android.text.style.MetricAffectingSpan
 import android.view.Gravity
 import android.view.View
 import android.widget.TextView
+import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 
@@ -42,6 +44,23 @@ fun AppCompatActivity.ecarterDesBarres(panneau: View, @ColorRes haut: Int = R.co
         panneau.updatePadding(bottom = basDuPanneau + if (clavier == 0) barres.bottom else 0)
         WindowInsetsCompat.CONSUMED
     }
+}
+
+/**
+ * Change la couleur de la barre du haut, donnée à [ecarterDesBarres]. [iconesFoncees] : l'heure et la batterie doivent
+ * rester lisibles sur une couleur claire.
+ */
+@Suppress("DEPRECATION") // Sans effet à partir d'Android 15, où le fond de la page passe sous la barre
+fun AppCompatActivity.colorerLeHaut(@ColorInt couleur: Int, iconesFoncees: Boolean) {
+    window.statusBarColor = couleur
+    val fond = findViewById<View>(android.R.id.content).background as? LayerDrawable
+    (fond?.getDrawable(1) as? ColorDrawable)?.color = couleur
+    WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = iconesFoncees
+}
+
+/** Pour un texte que le lecteur d'écran annonce de lui-même : le réécrire à l'identique le ferait répéter. */
+fun TextView.ecrire(texte: String) {
+    if (text.toString() != texte) text = texte
 }
 
 /**

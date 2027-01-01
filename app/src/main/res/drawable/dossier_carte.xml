@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Absente des maquettes : la carte de dessin_carte, éclaircie pour se voir sur le fond de sa couleur -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="178dp"
+    android:height="248dp"
+    android:viewportWidth="178"
+    android:viewportHeight="248">
+    <group
+        android:pivotX="313"
+        android:pivotY="134"
+        android:rotation="-9"
+        android:scaleX="1.35"
+        android:scaleY="1.35"
+        android:translateX="-207"
+        android:translateY="36">
+        <path
+            android:fillColor="#B35F00"
+            android:pathData="M264,94h110a12,12 0 0,1 12,12v68a12,12 0 0,1 -12,12h-110a12,12 0 0,1 -12,-12v-68a12,12 0 0,1 12,-12z" />
+        <path
+            android:fillColor="#FFEBD3"
+            android:pathData="M258,88h110a12,12 0 0,1 12,12v68a12,12 0 0,1 -12,12h-110a12,12 0 0,1 -12,-12v-68a12,12 0 0,1 12,-12z" />
+        <path
+            android:fillColor="#FF9A2E"
+            android:pathData="M264,105h27a5,5 0 0,1 5,5v39a5,5 0 0,1 -5,5h-27a5,5 0 0,1 -5,-5v-39a5,5 0 0,1 5,-5z" />
+        <path
+            android:pathData="M311,114h52M311,132h52M311,150h28"
+            android:strokeWidth="7"
+            android:strokeColor="#7A3D00"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

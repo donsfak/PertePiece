@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import io.github.jan.supabase.gotrue.auth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,14 +29,16 @@ class EtatFormulaire(
     /**
      * [photoPerdue] : la photo choisie n'a pas pu être relue. Envoyer sans elle effacerait celle d'un premier essai
      * déjà enregistré : le citoyen doit d'abord en choisir une autre ou y renoncer.
-     * [erreur] : à montrer une fois. [reussite] : tout est enregistré, l'écran peut se fermer.
+     * [erreur] : à montrer une fois. [reussite] : tout est enregistré, l'écran peut se fermer. [enregistree] est alors
+     * ce qui a été envoyé : sur un écran recréé au même moment, les champs ne sont pas encore relus.
      */
     data class Affichage(
         val photo: ByteArray? = null,
         val photoPerdue: Boolean = false,
         val occupation: Occupation? = null,
         val erreur: String? = null,
-        val reussite: String? = null
+        val reussite: String? = null,
+        val enregistree: Declaration? = null
     )
 
     /** Un seul id par formulaire, gardé d'un essai à l'autre : un nouvel essai ne crée pas de doublon. */
@@ -111,7 +112,7 @@ class EtatFormulaire(
                     !creation -> "Déclaration mise à jour !"
                     else -> "Déclaration enregistrée !"
                 }
-                _affichage.update { it.copy(reussite = message) } // Toujours occupé : l'écran va se fermer
+                _affichage.update { it.copy(reussite = message, enregistree = declaration) } // Toujours occupé : l'écran va se fermer
             } catch (e: CancellationException) {
                 throw e // Écran quitté : rien à afficher
             } catch (e: Exception) {
@@ -124,11 +125,7 @@ class EtatFormulaire(
     fun erreurMontree() = _affichage.update { it.copy(erreur = null) }
 
     private suspend fun enregistrerSurSupabase(declaration: Declaration, photo: ByteArray?, creation: Boolean): Boolean {
-        val citoyen = SupabaseClient.client.auth.currentUserOrNull() ?: throw ErreurUtilisateur(
-            if (SupabaseClient.comptes.utilisateur() == null) "Votre session a expiré. Reconnectez-vous."
-            else ENREGISTREMENT_IMPOSSIBLE // Session expirée pas encore renouvelée, faute de réseau
-        )
-        val complete = declaration.copy(userId = citoyen.id)
+        val complete = declaration.copy(userId = SupabaseClient.citoyenConnecte(ENREGISTREMENT_IMPOSSIBLE).id)
         return if (creation) SupabaseClient.declarations.creer(complete, photo)
         else SupabaseClient.declarations.modifier(complete, photo)
     }

@@ -20,7 +20,7 @@ Données fictives.
 
 | Suivi des déclarations | Motif d'un rejet |
 |---|---|
-| <img src="docs/captures/app-liste.png" width="270" alt="Accueil de l'app : l'état du dossier, puis la liste des déclarations, une par statut"> | <img src="docs/captures/app-rejet.png" width="270" alt="Détail d'une déclaration rejetée, avec le motif écrit par l'administrateur"> |
+| <img src="docs/captures/app-liste.png" width="270" alt="Accueil de l'app : l'état du dossier, puis la liste des déclarations, une par statut"> | <img src="docs/captures/app-rejet.png" width="270" alt="Dossier d'une déclaration rejetée : le motif écrit par l'agent, et « Faire une nouvelle déclaration »"> |
 
 ![Tableau des déclarations dans le dashboard, avec les actions possibles selon le statut](docs/captures/dashboard-declarations.jpg)
 
@@ -50,8 +50,10 @@ Le dashboard (`pertepiece-admin/`) n'accepte que les comptes `ADMIN` et ne crée
 | `Formulaire`, `EtatFormulaire` | Champs obligatoires et saisie changée ; photo choisie et envoi en cours, gardés si Android recrée l'écran |
 | `PreparationPhoto`, `PhotosDeclarations`, `LienPhotoInterceptor` | Préparation, envoi et affichage des photos |
 | `DepotDeclarations` | Enregistrement et suppression d'une déclaration avec sa photo |
-| `DeclarationDetailsActivity` | Détail d'une déclaration |
-| `StatutDeclaration` | Libellé, phrase, couleurs et actions permises pour chaque statut |
+| `DeclarationDetailsActivity`, `PhotoActivity` | Dossier d'une déclaration, et sa photo en plein écran |
+| `Dossier`, `EtatDossier` | Titre, étapes et boutons selon le statut ; action en cours et dernière version lue, gardées si Android recrée l'écran |
+| `OuvertureUnique` | Empêche un double appui d'ouvrir deux écrans |
+| `StatutDeclaration` | Libellé, phrase et actions permises pour chaque statut |
 | `ProfileActivity`, `Profile` | Profil, nom et initiales |
 | `SupabaseClient` | Connexion à Supabase |
 

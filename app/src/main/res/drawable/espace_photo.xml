@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'espace entre la photo et la description, côte à côte ou l'une sous l'autre. Rien s'il n'y a pas de photo -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <size
+        android:width="18dp"
+        android:height="18dp" />
+</shape>

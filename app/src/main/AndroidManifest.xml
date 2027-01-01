@@ -40,9 +40,17 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"
             android:theme="@style/Theme.PertePiece.Clair.HautBlanc" />
+
+        <!-- Une rotation ne ferme pas la demande de confirmation -->
         <activity
             android:name=".DeclarationDetailsActivity"
-            android:exported="false" />
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:theme="@style/Theme.PertePiece.Clair" />
+        <activity
+            android:name=".PhotoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.PertePiece.Clair.Photo" />
         <activity
             android:name=".ProfileActivity"
             android:exported="false"

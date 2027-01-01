@@ -6,6 +6,7 @@ import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.gotrue.Auth // <-- C'est ici que ça change !
 import io.github.jan.supabase.gotrue.auth
 import io.github.jan.supabase.gotrue.minimalSettings
+import io.github.jan.supabase.gotrue.user.UserInfo
 import io.github.jan.supabase.logging.LogLevel
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.storage.Storage
@@ -37,4 +38,13 @@ object SupabaseClient {
     val declarations = DepotDeclarations(client, PhotosDeclarations(client, SystemClock::elapsedRealtime))
 
     val comptes = Comptes(client, ::creerClientTemporaire)
+
+    /**
+     * À vérifier avant d'écrire : sans session, la base répond « aucune ligne » au lieu d'une erreur.
+     * [pasRenouvelee] : le message si la session a expiré mais n'a pas encore pu être renouvelée, faute de réseau.
+     */
+    suspend fun citoyenConnecte(pasRenouvelee: String): UserInfo = client.auth.currentUserOrNull()
+        ?: throw ErreurUtilisateur(
+            if (comptes.utilisateur() == null) "Votre session a expiré. Reconnectez-vous." else pasRenouvelee
+        )
 }
