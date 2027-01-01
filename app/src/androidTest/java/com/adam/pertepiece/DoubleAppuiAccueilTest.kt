@@ -71,6 +71,14 @@ class DoubleAppuiAccueilTest {
     }
 
     @Test
+    fun deuxAppuisSurMonProfilNOuvrentQuUnProfil() {
+        val ouverts = ecransOuverts(ProfileActivity::class.java) { accueil ->
+            repeat(2) { accueil.findViewById<View>(R.id.btnProfile).performClick() }
+        }
+        assertEquals(1, ouverts)
+    }
+
+    @Test
     fun deuxAppuisSurUneLigneNOuvrentQuUnDossier() {
         val declaration = Declaration(
             id = "11111111-1111-4111-8111-111111111111", documentTypeId = 1, incidentDate = "2026-01-05", incidentLocation = "Cocody"
