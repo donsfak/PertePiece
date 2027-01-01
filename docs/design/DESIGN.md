@@ -87,10 +87,16 @@ Une rejetée est **remplacée** dès que le citoyen a créé une déclaration pl
 - **Hors ligne et chargement** : garde les messages et « Réessayer » actuels, dans le nouveau style, au-dessus de la liste. « Réessayer » est amené à l'écran s'il est plus bas ou plus haut. Aucun titre avant le premier chargement réussi : une liste pas encore lue n'est pas une liste vide.
 - **Recherche** : le bouton rond ouvre le champ sur place, et devient une croix qui le vide et le ferme. Elle reste active quand la liste est relue, et ignore les majuscules et les accents.
 - **Défilement** : l'en-tête bleu de l'accueil défile avec la liste, le gros bouton reste en bas. Il disparaît tant que le clavier est ouvert : sur un petit écran, il couvrirait les résultats.
-- **Dossier en attente** : « Votre déclaration est bien reçue », avec « Modifier », « Je l'ai retrouvé » et « Supprimer ».
+- **Dossier en attente** : « Votre déclaration est bien reçue », avec « Modifier » en gros bouton, « Je l'ai retrouvé » et « Supprimer ».
 - **Dossier validé** : « Votre déclaration est validée », les trois étapes remplies, et le rappel que ce n'est pas un document officiel.
-- **Dossier retrouvé** : « Bonne nouvelle, vous l'avez retrouvé », avec « Supprimer ».
-- **Sans photo** : aucune zone vide, la description prend toute la largeur.
+- **Dossier retrouvé** : « Bonne nouvelle, vous l'avez retrouvé », avec « Supprimer ». Ni étapes ni motif.
+- **Accord** : « perdue » et « retrouvée » pour la carte d'identité et « Autre pièce », dans le dossier, ses questions et ses messages.
+- **Étapes du dossier** : en ligne, ou l'une sous l'autre quand « En traitement » ne tient plus dans sa colonne (320 dp avec la police à 130 %). Le lecteur d'écran les lit en une phrase : « Étape 2 sur 3 : en traitement ».
+- **Questions du dossier** : « Vous l'avez retrouvé ? » et « Supprimer cette déclaration ? » disent que c'est définitif. Les boutons disent ce qu'ils font (« Je l'ai retrouvé », « Supprimer »), avec « Annuler ».
+- **Action en cours dans le dossier** : « Suppression en cours… » dans le bouton. Les autres boutons et le retour sont bloqués.
+- **Action du dossier en échec** : la ligne est relue avant le message, car la réponse a pu se perdre après l'enregistrement. Déjà retrouvée, c'est une réussite. Si un agent a changé le statut, l'écran le montre. Une relecture vide ne prouve pas une suppression : la session peut avoir expiré. Pour la même raison, une suppression n'est annoncée que si la session est encore valide à la fin.
+- **Sans photo** : aucune zone vide, la description prend toute la largeur. Une photo qui ne se charge pas laisse un texte qui dit qu'elle est bien enregistrée.
+- **Photo agrandie** : un appui sur la photo du dossier la montre entière, sur fond noir, avec un bouton pour fermer. Pas de zoom à deux doigts.
 - **Modification** : le même formulaire, rempli, avec « Modifiez votre déclaration » comme titre, « Pièce perdue » au-dessus des tuiles et « Enregistrer ».
 - **Choix de la pièce** : aucune au départ. La coche montre le choix, car le bord jaune se voit mal sur une tuile claire. Une seule colonne, date et lieu compris, quand « Passeport » et sa coche ne tiennent pas à deux : sous 350 dp, ou sous 400 dp avec la police à 130 %.
 - **Photo choisie** : montrée entière à la place de « Ajouter une photo », avec « Changer » et « Retirer ». Une photo déjà enregistrée a seulement « Changer », puis « Garder l'ancienne » une fois remplacée. Si elle ne se charge pas, un texte dit qu'elle est bien enregistrée.
@@ -98,7 +104,8 @@ Une rejetée est **remplacée** dès que le citoyen a créé une déclaration pl
 - **Envoi du formulaire** : « Envoi en cours… » dans le bouton, sans l'éclaircir. Champs et retour bloqués : une correction faite à ce moment serait perdue sans le dire.
 - **Quitter le formulaire** : « Quitter sans envoyer ? », avec « Rester » et « Quitter », si quelque chose a été saisi ou changé.
 - **Nouveau mot de passe** : comme l'inscription, avec deux champs.
-- **Faire une nouvelle déclaration** (dossier rejeté) : ouvre le formulaire avec la pièce, la date, le lieu et la description repris, mais sans la photo. Le dossier rejeté ne change pas.
+- **Faire une nouvelle déclaration** (dossier rejeté) : ouvre le formulaire avec la pièce, la date, le lieu et la description repris, mais sans la photo. Le dossier rejeté ne change pas. Partir sans rien changer ne pose pas de question ; après l'envoi, retour à l'accueil.
+- **Modifier depuis le dossier** : retour au dossier, à jour si c'est enregistré, inchangé sinon. Tant que le chemin d'une nouvelle photo n'a pas pu être relu, ni le dossier ni le formulaire ne montrent l'ancienne.
 
 ## Dashboard
 
@@ -110,7 +117,7 @@ Une rejetée est **remplacée** dès que le citoyen a créé une déclaration pl
 
 ## Limites
 
-- Les règles de la base, `Comptes`, `DepotDeclarations` et les tests ne changent pas : c'est une refonte visuelle. Seule exception, à l'étape 2 : les deux tests de la ligne de la liste suivent son nouveau contenu.
+- Les règles de la base, `Comptes`, `DepotDeclarations` et les tests ne changent pas : c'est une refonte visuelle. Seules exceptions, sans vérification retirée : à l'étape 2, les deux tests de la ligne de la liste suivent son nouveau contenu ; à l'étape 4, trois tests du dossier suivent ses nouveaux textes.
 - L'app reste en vues XML. Pas de passage à Compose.
 - Données fictives dans toutes les captures.
 
