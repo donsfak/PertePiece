@@ -18,6 +18,7 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
@@ -61,6 +62,10 @@ class DeclarationFormActivity : AppCompatActivity() {
     /** Ce que montre l'aperçu, pour ne pas le recharger à chaque changement d'état. */
     private var photoAffichee: Any? = null
 
+    private val ouverture = OuvertureUnique(this)
+
+    private var question: AlertDialog? = null
+
     // Le sélecteur d'image (Galerie)
     private val galerie = registerForActivityResult(ActivityResultContracts.GetContent()) { adresse: Uri? ->
         if (adresse != null) etat.choisirPhoto(adresse)
@@ -85,7 +90,7 @@ class DeclarationFormActivity : AppCompatActivity() {
         findViewById<View>(R.id.apercuPhoto).clipToOutline = true // En XML, l'attribut n'existe qu'à partir d'Android 12
         inputDate.setOnClickListener { creerCalendrier(inputDate).show() }
         listOf(R.id.btnAjouterPhoto, R.id.btnChangerPhoto).forEach { id ->
-            findViewById<View>(id).setOnClickListener { galerie.launch("image/*") }
+            findViewById<View>(id).setOnClickListener { ouverture.ouvrir { galerie.launch("image/*") } }
         }
         findViewById<View>(R.id.btnRetirerPhoto).setOnClickListener { etat.retirerPhoto() }
         findViewById<View>(R.id.btnEnvoyer).setOnClickListener { envoyer() }
@@ -326,7 +331,8 @@ class DeclarationFormActivity : AppCompatActivity() {
         val photoChoisie = affichage.photo != null || affichage.photoPerdue || affichage.occupation == Occupation.PHOTO
         if (!photoChoisie && !saisie().changeeDepuis(saisieDeDepart)) return finish()
 
-        MaterialAlertDialogBuilder(this)
+        if (question?.isShowing == true) return // Second appui avant l'ouverture de la première
+        question = MaterialAlertDialogBuilder(this)
             .setTitle("Quitter sans envoyer\u00A0?")
             .setMessage("Ce que vous avez saisi ou changé sera perdu.")
             .setPositiveButton("Quitter") { _, _ -> finish() }
